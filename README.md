@@ -49,7 +49,7 @@
 2. Закомітити зміни, потім:
 
 ```powershell
-.elease.ps1 1.1.0
+.\release.ps1 1.1.0
 ```
 
 Скрипт змінить версію, створить тег `v1.1.0` і запушить. GitHub Actions (`.github/workflows/release.yml`) збере `PCSpace.exe`
