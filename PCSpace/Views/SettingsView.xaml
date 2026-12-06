@@ -1,0 +1,196 @@
+<UserControl x:Class="PCSpace.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:PCSpace.Localization">
+    <UserControl.Resources>
+        <Style x:Key="Row" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,10"/>
+            <Setter Property="LastChildFill" Value="True"/>
+        </Style>
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,8,24,24" MaxWidth="860" HorizontalAlignment="Left" Width="860">
+            <TextBlock Text="{l:T SettingsTitle}" Style="{StaticResource H1}" Margin="0,0,0,16"/>
+
+            <!-- Language -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{l:T Language}" Style="{StaticResource H2}"/>
+                    <DockPanel Style="{StaticResource Row}">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegBox}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="LUk" GroupName="slang" Style="{StaticResource Seg}" Content="Українська" Tag="uk" Checked="Lang_Checked"/>
+                                <RadioButton x:Name="LEn" GroupName="slang" Style="{StaticResource Seg}" Content="English" Tag="en" Checked="Lang_Checked"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{l:T LanguageDesc}" Style="{StaticResource RowLabel}" Foreground="{StaticResource TextDim}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Widget -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{l:T DesktopWidget}" Style="{StaticResource H2}"/>
+                    <TextBlock Text="{l:T WidgetDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,4,0,4"/>
+                    <DockPanel Style="{StaticResource Row}">
+                        <CheckBox x:Name="WEnabled" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WEnabled_Click"/>
+                        <TextBlock Text="{l:T WidgetShow}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <CheckBox x:Name="WAutostart" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WAutostart_Click"/>
+                        <TextBlock Text="{l:T WidgetAutostart}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegBox}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="ThDark" GroupName="wtheme" Style="{StaticResource Seg}" Content="{l:T ThemeDark}" Tag="dark" Checked="Theme_Checked"/>
+                                <RadioButton x:Name="ThLight" GroupName="wtheme" Style="{StaticResource Seg}" Content="{l:T ThemeLight}" Tag="light" Checked="Theme_Checked"/>
+                                <RadioButton x:Name="ThGlass" GroupName="wtheme" Style="{StaticResource Seg}" Content="{l:T ThemeGlass}" Tag="glass" Checked="Theme_Checked"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{l:T WidgetTheme}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegBox}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="LyDesktop" GroupName="wlayer" Style="{StaticResource Seg}" Content="{l:T LayerDesktop}" Tag="desktop" Checked="Layer_Checked"/>
+                                <RadioButton x:Name="LyNormal" GroupName="wlayer" Style="{StaticResource Seg}" Content="{l:T LayerNormal}" Tag="normal" Checked="Layer_Checked"/>
+                                <RadioButton x:Name="LyTop" GroupName="wlayer" Style="{StaticResource Seg}" Content="{l:T LayerTop}" Tag="top" Checked="Layer_Checked"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{l:T WidgetLayer}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <CheckBox x:Name="WCompact" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
+                        <TextBlock Text="{l:T WidgetCompact}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <CheckBox x:Name="WHeader" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
+                        <TextBlock Text="{l:T WidgetHeader}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <CheckBox x:Name="WModel" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
+                        <TextBlock Text="{l:T WidgetModel}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <CheckBox x:Name="WLocked" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
+                        <TextBlock Text="{l:T WidgetLock}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <TextBlock x:Name="OpacityText" Width="44" Foreground="{StaticResource TextDim}" VerticalAlignment="Center"/>
+                            <Slider x:Name="WOpacity" Width="220" Minimum="0.3" Maximum="1" ValueChanged="Slider_Changed"/>
+                        </StackPanel>
+                        <TextBlock Text="{l:T WidgetOpacity}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <TextBlock x:Name="WidthText" Width="44" Foreground="{StaticResource TextDim}" VerticalAlignment="Center"/>
+                            <Slider x:Name="WWidth" Width="220" Minimum="220" Maximum="460" ValueChanged="Slider_Changed"/>
+                        </StackPanel>
+                        <TextBlock Text="{l:T WidgetWidth}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegBox}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="R10" GroupName="wref" Style="{StaticResource Seg}" Tag="10" Checked="Refresh_Checked"/>
+                                <RadioButton x:Name="R30" GroupName="wref" Style="{StaticResource Seg}" Tag="30" Checked="Refresh_Checked"/>
+                                <RadioButton x:Name="R60" GroupName="wref" Style="{StaticResource Seg}" Tag="60" Checked="Refresh_Checked"/>
+                                <RadioButton x:Name="R300" GroupName="wref" Style="{StaticResource Seg}" Tag="300" Checked="Refresh_Checked"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{l:T WidgetRefresh}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <TextBlock Text="{l:T WidgetHiddenDrives}" Margin="0,10,0,8"/>
+                    <ItemsControl x:Name="DriveChecks">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Label}" IsChecked="{Binding Visible, Mode=OneWay}" Tag="{Binding Letter}" Margin="0,0,20,8" Click="DriveCheck_Click"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Scanning -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{l:T ScanSettings}" Style="{StaticResource H2}"/>
+                    <DockPanel Style="{StaticResource Row}">
+                        <CheckBox x:Name="ShellMenu" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="ShellMenu_Click"/>
+                        <TextBlock Text="{l:T ShellMenu}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                    <TextBlock Text="{l:T ExcludedDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,8,0,10"/>
+                    <TextBox x:Name="Excluded" AcceptsReturn="True" Height="96" VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"
+                             FontFamily="Cascadia Mono, Consolas" FontSize="12" Tag="D:\Games\SteamLibrary"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="{l:T Save}" Click="SaveExcluded_Click"/>
+                        <Button Content="{l:T AddFolder}" Click="AddExcluded_Click" Margin="8,0,0,0"/>
+                        <TextBlock x:Name="SavedText" Foreground="{StaticResource Teal}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <DockPanel Style="{StaticResource Row}" Margin="0,18,0,0">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegBox}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="A2" GroupName="age" Style="{StaticResource Seg}" Tag="2" Checked="Age_Checked"/>
+                                <RadioButton x:Name="A24" GroupName="age" Style="{StaticResource Seg}" Tag="24" Checked="Age_Checked"/>
+                                <RadioButton x:Name="A72" GroupName="age" Style="{StaticResource Seg}" Tag="72" Checked="Age_Checked"/>
+                                <RadioButton x:Name="A168" GroupName="age" Style="{StaticResource Seg}" Tag="168" Checked="Age_Checked"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{l:T CleanAgeSetting}" Style="{StaticResource RowLabel}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Updates -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{l:T UpdatesTitle}" Style="{StaticResource H2}"/>
+                    <TextBlock x:Name="UpdVersion" Style="{StaticResource Dim}" FontSize="12" Margin="0,4,0,4"/>
+                    <DockPanel Style="{StaticResource Row}">
+                        <CheckBox x:Name="UpdAuto" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="UpdAuto_Click"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T UpdateAuto}" Style="{StaticResource RowLabel}"/>
+                            <TextBlock Text="{l:T UpdateAutoDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,2,16,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Button x:Name="UpdCheckBtn" Click="UpdCheck_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                                <TextBlock Text="{l:T UpdateCheck}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="UpdInstallBtn" Style="{StaticResource AccentBtn}" Margin="8,0,0,0" Click="UpdInstall_Click" Visibility="Collapsed"/>
+                        <Button x:Name="UpdNotesBtn" Style="{StaticResource GhostBtn}" Margin="8,0,0,0" Content="{l:T UpdateWhatsNew}" Click="UpdNotes_Click" Visibility="Collapsed"/>
+                    </StackPanel>
+                    <TextBlock x:Name="UpdStatus" Foreground="{StaticResource TextDim}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Safety -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE83D;" Style="{StaticResource Icon}" Foreground="{StaticResource Teal}" FontSize="16" Margin="0,0,10,0"/>
+                        <TextBlock Text="{l:T SafetyTitle}" Style="{StaticResource H2}"/>
+                    </StackPanel>
+                    <TextBlock Text="{l:T SafetyText}" Style="{StaticResource Dim}" Margin="0,10,0,0" LineHeight="21"/>
+                    <TextBlock x:Name="VersionText" Foreground="{StaticResource TextFaint}" FontSize="11.5" Margin="0,14,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

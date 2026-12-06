@@ -1,0 +1,277 @@
+<Window x:Class="PCSpace.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:PCSpace.Localization"
+        xmlns:v="clr-namespace:PCSpace.Views"
+        Title="PC Space" Width="1280" Height="800" MinWidth="1000" MinHeight="640"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True" Icon="/Assets/app.ico">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="8" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <DataTemplate x:Key="DriveItem" DataType="{x:Type v:DriveVM}">
+            <Button Style="{StaticResource ItemBtn}" Click="Drive_Click" Tag="{Binding Root}" ToolTip="{Binding Tooltip}" Margin="0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="30"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="17" Foreground="{StaticResource TextDim}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                    <StackPanel Grid.Column="1">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Background="{Binding MediaBg}" CornerRadius="4" Padding="5,1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding MediaText}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding MediaBrush}"/>
+                            </Border>
+                            <TextBlock TextTrimming="CharacterEllipsis" Margin="0,0,6,0">
+                                <Run Text="{Binding Letter, Mode=OneWay}" FontWeight="SemiBold"/>
+                                <Run Text="{Binding Title, Mode=OneWay}" Foreground="{StaticResource TextDim}"/>
+                            </TextBlock>
+                        </DockPanel>
+                        <ProgressBar Style="{StaticResource Bar}" Height="5" Margin="0,6,0,4" Value="{Binding UsedFraction, Mode=OneWay}" Foreground="{Binding BarBrush}"/>
+                        <TextBlock Text="{Binding FreeText}" FontSize="11" Foreground="{StaticResource TextFaint}"/>
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate x:Key="DriveTile" DataType="{x:Type v:DriveVM}">
+            <Button Style="{StaticResource ItemBtn}" Click="Drive_Click" Tag="{Binding Root}" Width="240" Margin="6" Padding="16,14"
+                    Background="{StaticResource Surface}" ToolTip="{Binding Tooltip}">
+                <StackPanel>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Background="{Binding MediaBg}" CornerRadius="4" Padding="6,2" VerticalAlignment="Top">
+                            <TextBlock Text="{Binding MediaText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding MediaBrush}"/>
+                        </Border>
+                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="22" Foreground="{StaticResource TextDim}" HorizontalAlignment="Left"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding FullTitle}" FontSize="14" FontWeight="SemiBold" Margin="0,12,0,0" TextTrimming="CharacterEllipsis"/>
+                    <ProgressBar Style="{StaticResource Bar}" Margin="0,10,0,6" Value="{Binding UsedFraction, Mode=OneWay}" Foreground="{Binding BarBrush}"/>
+                    <TextBlock Text="{Binding FreeText}" FontSize="11.5" Foreground="{StaticResource TextDim}"/>
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+
+        <Style x:Key="QuickBtn" TargetType="Button" BasedOn="{StaticResource ItemBtn}">
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ================= Sidebar ================= -->
+            <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,12,0,4" Height="28">
+                        <Image Source="/Assets/app.ico" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="PC Space" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="10,6,10,12">
+                        <Border x:Name="UpdateBanner" Background="{StaticResource AccentSoft}" CornerRadius="10" Padding="12,10" Margin="0,0,0,10" Visibility="Collapsed">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent}" Margin="0,0,8,0"/>
+                                    <TextBlock x:Name="UpdateBannerText" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button x:Name="UpdateBannerBtn" Style="{StaticResource AccentBtn}" Content="{l:T UpdateInstall}" Margin="0,8,0,0" Padding="10,6" Click="UpdateBanner_Click"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Height="1" Background="{StaticResource BorderBrush}" Margin="4,0,4,8"/>
+                        <RadioButton x:Name="NavSettings" GroupName="nav" Style="{StaticResource NavItem}" Tag="&#xE713;" Content="{l:T NavSettings}" Checked="Nav_Checked"/>
+                        <Button x:Name="WidgetBtn" Style="{StaticResource ItemBtn}" Click="Widget_Click" Padding="10,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28"/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE7F4;" Style="{StaticResource Icon}" FontSize="15" Foreground="{StaticResource TextDim}"/>
+                                <TextBlock Grid.Column="1" Text="{l:T DesktopWidget}" Foreground="{StaticResource TextDim}" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="WidgetSwitch" Grid.Column="2" Style="{StaticResource Switch}" IsHitTestVisible="False" Focusable="False"/>
+                            </Grid>
+                        </Button>
+                        <Border Style="{StaticResource SegBox}" Margin="6,10,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="LangUk" GroupName="lang" Style="{StaticResource Seg}" Content="Українська" Checked="Lang_Checked" Tag="uk"/>
+                                <RadioButton x:Name="LangEn" GroupName="lang" Style="{StaticResource Seg}" Content="English" Checked="Lang_Checked" Tag="en"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10,0,10,0">
+                            <TextBlock Text="{l:T Drives}" Style="{StaticResource SectionLabel}"/>
+                            <ItemsControl x:Name="DrivesList" ItemTemplate="{StaticResource DriveItem}"/>
+                            <Button Style="{StaticResource QuickBtn}" Click="ScanFolder_Click" Margin="0,2,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8DA;" Style="{StaticResource Icon}" Width="30"/>
+                                    <TextBlock Text="{l:T ScanFolder}"/>
+                                </StackPanel>
+                            </Button>
+
+                            <TextBlock Text="{l:T Analysis}" Style="{StaticResource SectionLabel}"/>
+                            <RadioButton x:Name="NavOverview" GroupName="nav" Style="{StaticResource NavItem}" Tag="&#xEB05;" Content="{l:T NavOverview}" Checked="Nav_Checked" IsChecked="True"/>
+                            <RadioButton x:Name="NavLargest" GroupName="nav" Style="{StaticResource NavItem}" Tag="&#xE8CB;" Content="{l:T NavLargest}" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavTypes" GroupName="nav" Style="{StaticResource NavItem}" Tag="&#xE8EC;" Content="{l:T NavTypes}" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavSearch" GroupName="nav" Style="{StaticResource NavItem}" Tag="&#xE721;" Content="{l:T NavSearch}" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavCleanup" GroupName="nav" Style="{StaticResource NavItem}" Tag="&#xE74D;" Content="{l:T NavCleanup}" Checked="Nav_Checked"/>
+
+                            <TextBlock Text="{l:T QuickAccess}" Style="{StaticResource SectionLabel}"/>
+                            <ItemsControl x:Name="QuickList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Button Style="{StaticResource QuickBtn}" Click="Quick_Click" Tag="{Binding}" ToolTip="{Binding Path}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" Width="30"/>
+                                                    <TextBlock Text="{Binding Title}"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource IconBtn}" HorizontalAlignment="Right" Width="28" Height="28" FontSize="12"
+                                                    Content="&#xEB05;" Click="QuickScan_Click" Tag="{Binding}" ToolTip="{l:T AnalyzeThis}"
+                                                    Visibility="{Binding ScanVisibility}" Margin="0,0,4,0"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Height="12"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- ================= Main area ================= -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition/>
+                    <RowDefinition Height="30"/>
+                </Grid.RowDefinitions>
+
+                <!-- Caption -->
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Top">
+                        <Button Style="{StaticResource CaptionBtn}" Content="&#xE921;" Click="Min_Click"/>
+                        <Button x:Name="MaxBtn" Style="{StaticResource CaptionBtn}" Content="&#xE922;" Click="Max_Click"/>
+                        <Button Style="{StaticResource CloseBtn}" Content="&#xE8BB;" Click="Close_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="CaptionText" Margin="20,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextFaint}" FontSize="12"/>
+                </DockPanel>
+
+                <!-- Toolbar: breadcrumbs + actions -->
+                <Grid x:Name="Toolbar" Grid.Row="1" Margin="16,0,20,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="UpBtn" Style="{StaticResource IconBtn}" Content="&#xE74A;" Click="Up_Click" ToolTip="{l:T Up}"/>
+                    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" x:Name="CrumbScroll" Margin="6,0">
+                        <StackPanel x:Name="Crumbs" Orientation="Horizontal" VerticalAlignment="Center"/>
+                    </ScrollViewer>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button x:Name="RevealBtn" Style="{StaticResource IconBtn}" Content="&#xE838;" Click="OpenCurrent_Click" ToolTip="{l:T MenuOpenFolder}"/>
+                        <Button x:Name="RescanBtn" Margin="6,0,0,0" Click="Rescan_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                                <TextBlock Text="{l:T Rescan}"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Content -->
+                <Grid Grid.Row="2">
+                    <v:OverviewView x:Name="Overview"/>
+                    <v:LargestView x:Name="Largest" Visibility="Collapsed"/>
+                    <v:TypesView x:Name="Types" Visibility="Collapsed"/>
+                    <v:SearchView x:Name="Search" Visibility="Collapsed"/>
+                    <v:CleanupView x:Name="Cleanup" Visibility="Collapsed"/>
+                    <v:SettingsView x:Name="SettingsPanel" Visibility="Collapsed"/>
+
+                    <!-- Empty state -->
+                    <Grid x:Name="EmptyState" Background="{StaticResource Bg}" Visibility="Collapsed">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="820">
+                            <TextBlock Text="&#xEB05;" Style="{StaticResource Icon}" FontSize="44" Foreground="{StaticResource Accent}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{l:T EmptyTitle}" Style="{StaticResource H1}" HorizontalAlignment="Center" Margin="0,16,0,6"/>
+                            <TextBlock Text="{l:T EmptySubtitle}" Style="{StaticResource Dim}" TextAlignment="Center" HorizontalAlignment="Center" MaxWidth="520"/>
+                            <ItemsControl x:Name="DriveTiles" ItemTemplate="{StaticResource DriveTile}" Margin="0,24,0,0" HorizontalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel HorizontalAlignment="Center"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <Button Style="{StaticResource GhostBtn}" HorizontalAlignment="Center" Margin="0,12,0,0" Click="ScanFolder_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8DA;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{l:T ScanFolder}"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock x:Name="ErrorText" Foreground="{StaticResource Danger}" HorizontalAlignment="Center" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Scanning overlay -->
+                    <Grid x:Name="ScanOverlay" Background="{StaticResource Bg}" Visibility="Collapsed">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="520">
+                            <Grid Width="64" Height="64" HorizontalAlignment="Center">
+                                <Ellipse Stroke="{StaticResource Surface3}" StrokeThickness="5"/>
+                                <Path x:Name="Spinner" Stroke="{StaticResource Accent}" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Data="M 32,2.5 A 29.5,29.5 0 0 1 61.5,32" RenderTransformOrigin="0.5,0.5">
+                                    <Path.RenderTransform>
+                                        <RotateTransform x:Name="SpinnerRotate"/>
+                                    </Path.RenderTransform>
+                                </Path>
+                            </Grid>
+                            <TextBlock x:Name="ScanTitle" Style="{StaticResource H2}" FontSize="18" HorizontalAlignment="Center" Margin="0,20,0,4"/>
+                            <TextBlock x:Name="ScanPath" Foreground="{StaticResource TextFaint}" FontSize="12" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520"/>
+                            <!-- Progress estimate -->
+                            <StackPanel x:Name="EstimateBox" Margin="0,22,0,0">
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock x:Name="EtaText" DockPanel.Dock="Right" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock x:Name="PercentText" FontWeight="SemiBold" FontSize="15"/>
+                                </DockPanel>
+                                <ProgressBar x:Name="ScanBar" Style="{StaticResource Bar}" Height="8"/>
+                                <TextBlock x:Name="EstimateNote" Foreground="{StaticResource TextFaint}" FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <UniformGrid Columns="3" Margin="0,22,0,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="ScanFiles" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{l:T StatFiles}" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock x:Name="ScanDirs" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{l:T StatFolders}" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock x:Name="ScanBytes" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{l:T StatSize}" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </UniformGrid>
+                            <Button Content="{l:T Stop}" HorizontalAlignment="Center" Margin="0,26,0,0" MinWidth="110" Click="Stop_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- Status bar -->
+                <Border Grid.Row="3" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+                    <DockPanel Margin="20,0">
+                        <TextBlock x:Name="AdminBadge" DockPanel.Dock="Right" Text="{l:T AdminMode}" Foreground="{StaticResource Warn}" FontSize="11.5" VerticalAlignment="Center" Visibility="Collapsed"/>
+                        <TextBlock x:Name="StatusText" Foreground="{StaticResource TextFaint}" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

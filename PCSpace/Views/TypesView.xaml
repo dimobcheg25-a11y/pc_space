@@ -1,0 +1,88 @@
+<UserControl x:Class="PCSpace.Views.TypesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:PCSpace.Localization">
+    <DockPanel Margin="24,8,24,16">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="{l:T TypesTitle}" Style="{StaticResource H1}"/>
+            <TextBlock x:Name="ScopeText" Style="{StaticResource Dim}" Margin="0,4,0,14"/>
+            <!-- Category stacked bar -->
+            <Grid x:Name="CatBar" Height="12" SizeChanged="CatBar_SizeChanged"/>
+            <ItemsControl x:Name="CatLegend" Margin="0,10,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,18,4">
+                            <Ellipse Width="9" Height="9" Fill="{Binding Brush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Name}" Margin="7,0,6,0"/>
+                            <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource TextDim}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*"/>
+                <ColumnDefinition Width="6*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="8">
+                <Grid>
+                    <ListBox x:Name="ExtList" SelectionChanged="Ext_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="22"/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition/>
+                                        <RowDefinition/>
+                                    </Grid.RowDefinitions>
+                                    <Ellipse Grid.RowSpan="2" Width="10" Height="10" Fill="{Binding Brush}" HorizontalAlignment="Left"/>
+                                    <TextBlock Grid.Column="1">
+                                        <Run Text="{Binding ExtText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                        <Run Text="{Binding Details, Mode=OneWay}" Foreground="{StaticResource TextFaint}" FontSize="11.5"/>
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" Foreground="{StaticResource TextDim}" Margin="10,0,0,0"/>
+                                    <ProgressBar Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Bar}" Height="3" Margin="0,6,0,0"
+                                                 Value="{Binding Fraction, Mode=OneWay}" Foreground="{Binding Brush}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="Busy" Text="{l:T Calculating}" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="8" Margin="12,0,0,0">
+                <DockPanel>
+                    <TextBlock x:Name="FilesTitle" DockPanel.Dock="Top" Style="{StaticResource H2}" Margin="10,8,10,8" Text="{l:T PickType}"/>
+                    <ListBox x:Name="FileList" MouseDoubleClick="Files_DoubleClick" PreviewMouseRightButtonUp="Files_RightClick" KeyDown="Files_KeyDown">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{StaticResource TextFaint}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

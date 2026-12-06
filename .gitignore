@@ -1,0 +1,10 @@
+# build output
+bin/
+obj/
+Release/
+publish/
+*.user
+.vs/
+.vscode/
+# old app kept locally only
+Scanner/
