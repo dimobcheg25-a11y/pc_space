@@ -13,6 +13,7 @@ public sealed class FsNode
     public bool IsDir;
     public bool IsLink;          // junction / symlink: not followed
     public bool IsCloud;         // OneDrive online-only file etc.
+    public bool IsHardLinkCopy;  // another name of a file already counted elsewhere (hard link): its bytes count once
     public bool Excluded;        // skipped by user settings
     public bool AccessDenied;    // could not be listed
 

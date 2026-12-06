@@ -45,6 +45,17 @@ internal static unsafe class Native
     [DllImport("kernel32.dll")]
     public static extern bool FindClose(IntPtr hFindFile);
 
+    // Directory listing with file ids (no file is opened: only the folder itself is read)
+    public const uint FILE_LIST_DIRECTORY = 0x1;
+    public const uint FILE_SHARE_ALL = 0x7;
+    public const uint OPEN_EXISTING = 3;
+    public const uint FILE_FLAG_BACKUP_SEMANTICS = 0x02000000;
+    public const int FileIdBothDirectoryInfo = 10, FileIdBothDirectoryRestartInfo = 11;
+    public const int ERROR_NO_MORE_FILES = 18;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool GetFileInformationByHandleEx(SafeFileHandle hFile, int infoClass, void* buffer, int bufferSize);
+
     public const int FindExInfoBasic = 1;
     public const int FIND_FIRST_EX_LARGE_FETCH = 2;
 

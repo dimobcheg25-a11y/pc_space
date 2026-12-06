@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.InteropServices;
 
 namespace PCSpace.Core;
 
@@ -110,6 +111,99 @@ public sealed class Scanner
 
     private static string Join(string dir, string name) => dir.EndsWith('\\') ? dir + name : dir + "\\" + name;
 
+    private readonly record struct Entry(string Name, uint Attr, long LastWrite, long Size, uint Tag, long FileId);
+
+    [ThreadStatic] private static byte[]? _buf;
+    [ThreadStatic] private static List<Entry>? _entries;
+    private volatile bool _idsUnsupported;   // file system that can't list file ids (FAT, some network shares)
+
+    // Hard links: one file can have several names (uv, pnpm, Steam, git... use them a lot). Its bytes are on
+    // the disk once, so they're counted at the first name met; the other names count 0 bytes.
+    private const int Shards = 64;
+    private readonly HashSet<long>[] _seen = Enumerable.Range(0, Shards).Select(_ => new HashSet<long>()).ToArray();
+
+    private bool FirstTimeSeen(long fileId)
+    {
+        var set = _seen[(int)((ulong)(fileId ^ (fileId >> 29)) % Shards)];
+        lock (set) return set.Add(fileId);
+    }
+
+    /// <summary>Lists a folder. False if it can't be opened (no access).</summary>
+    private bool List(string path, List<Entry> list)
+    {
+        string longPath = ToLongPath(path);
+        if (!_idsUnsupported)
+        {
+            int r = ListWithIds(longPath, list);
+            if (r >= 0) return r == 1;
+            _idsUnsupported = true;
+            list.Clear();
+        }
+        return ListBasic(longPath, list);
+    }
+
+    /// <summary>
+    /// Lists a folder with the id of each file (only the folder is read, no file is opened).
+    /// 1 = listed, 0 = no access, -1 = the file system can't list this way.
+    /// </summary>
+    private static unsafe int ListWithIds(string longPath, List<Entry> list)
+    {
+        using var h = Native.CreateFileW(longPath, Native.FILE_LIST_DIRECTORY, Native.FILE_SHARE_ALL, IntPtr.Zero,
+            Native.OPEN_EXISTING, Native.FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
+        if (h.IsInvalid) return 0;
+        var buf = _buf ??= GC.AllocateUninitializedArray<byte>(64 * 1024, pinned: true);
+        fixed (byte* p = buf)
+        {
+            int cls = Native.FileIdBothDirectoryRestartInfo;
+            while (true)
+            {
+                if (!Native.GetFileInformationByHandleEx(h, cls, p, buf.Length))
+                {
+                    int err = Marshal.GetLastWin32Error();
+                    if (err == Native.ERROR_NO_MORE_FILES) return 1;
+                    if (cls == Native.FileIdBothDirectoryRestartInfo)
+                        return err is 1 or 50 or 87 or 124 ? -1 : 0;   // invalid function / not supported / bad parameter / bad level
+                    return 1;   // stopped midway: keep what we've got
+                }
+                cls = Native.FileIdBothDirectoryInfo;
+                byte* e = p;
+                while (true)
+                {
+                    // FILE_ID_BOTH_DIR_INFO
+                    uint next = *(uint*)e;
+                    long lastWrite = *(long*)(e + 24);
+                    long size = *(long*)(e + 40);
+                    uint attr = *(uint*)(e + 56);
+                    int nameBytes = *(int*)(e + 60);
+                    uint tag = *(uint*)(e + 64);           // EaSize holds the reparse tag of reparse points
+                    long fileId = *(long*)(e + 96);
+                    string name = new((char*)(e + 104), 0, nameBytes / 2);
+                    list.Add(new Entry(name, attr, lastWrite, size, tag, fileId));
+                    if (next == 0) break;
+                    e += next;
+                }
+            }
+        }
+    }
+
+    private static bool ListBasic(string longPath, List<Entry> list)
+    {
+        IntPtr h = Native.FindFirstFileExW(Join(longPath, "*"), Native.FindExInfoBasic, out var fd, 0, IntPtr.Zero, Native.FIND_FIRST_EX_LARGE_FETCH);
+        if (h == Native.INVALID_HANDLE_VALUE) return false;
+        try
+        {
+            do
+            {
+                list.Add(new Entry(fd.cFileName, fd.dwFileAttributes,
+                    ((long)fd.ftLastWriteHigh << 32) | fd.ftLastWriteLow,
+                    ((long)fd.nFileSizeHigh << 32) | fd.nFileSizeLow,
+                    fd.dwReserved0, 0));
+            } while (Native.FindNextFileW(h, out fd));
+        }
+        finally { Native.FindClose(h); }
+        return true;
+    }
+
     private void Process(Work w)
     {
         var node = w.Node;
@@ -118,12 +212,9 @@ public sealed class Scanner
 
         if (_ct.IsCancellationRequested) { node.Children = Array.Empty<FsNode>(); Complete(node); return; }
 
-        var children = new List<FsNode>();
-        List<Work>? subdirs = null;
-
-        string pattern = Join(ToLongPath(path), "*");
-        IntPtr h = Native.FindFirstFileExW(pattern, Native.FindExInfoBasic, out var fd, 0, IntPtr.Zero, Native.FIND_FIRST_EX_LARGE_FETCH);
-        if (h == Native.INVALID_HANDLE_VALUE)
+        var entries = _entries ??= new List<Entry>(256);
+        entries.Clear();
+        if (!List(path, entries))
         {
             node.AccessDenied = true;
             node.Children = Array.Empty<FsNode>();
@@ -132,61 +223,59 @@ public sealed class Scanner
             return;
         }
 
-        try
+        var children = new List<FsNode>(entries.Count);
+        List<Work>? subdirs = null;
+
+        foreach (var en in entries)
         {
-            do
+            string name = en.Name;
+            if (name == "." || name == "..") continue;
+            uint attr = en.Attr;
+
+            if ((attr & Native.FILE_ATTRIBUTE_DIRECTORY) != 0)
             {
-                string name = fd.cFileName;
-                if (name == "." || name == "..") continue;
-                uint attr = fd.dwFileAttributes;
-                long lastWrite = ((long)fd.ftLastWriteHigh << 32) | fd.ftLastWriteLow;
+                var child = new FsNode { Name = name, Parent = node, IsDir = true, LastWrite = en.LastWrite };
+                children.Add(child);
 
-                if ((attr & Native.FILE_ATTRIBUTE_DIRECTORY) != 0)
+                // Junctions and symbolic links point elsewhere: never follow (avoids loops and double counting).
+                if ((attr & Native.FILE_ATTRIBUTE_REPARSE_POINT) != 0 &&
+                    (en.Tag == Native.IO_REPARSE_TAG_MOUNT_POINT || en.Tag == Native.IO_REPARSE_TAG_SYMLINK))
                 {
-                    var child = new FsNode { Name = name, Parent = node, IsDir = true, LastWrite = lastWrite };
-                    children.Add(child);
-
-                    // Junctions and symbolic links point elsewhere: never follow (avoids loops and double counting).
-                    if ((attr & Native.FILE_ATTRIBUTE_REPARSE_POINT) != 0 &&
-                        (fd.dwReserved0 == Native.IO_REPARSE_TAG_MOUNT_POINT || fd.dwReserved0 == Native.IO_REPARSE_TAG_SYMLINK))
-                    {
-                        child.IsLink = true;
-                        child.Children = Array.Empty<FsNode>();
-                        continue;
-                    }
-
-                    string childPath = Join(path, name);
-                    if (_excluded.Count > 0 && _excluded.Contains(childPath))
-                    {
-                        child.Excluded = true;
-                        child.Children = Array.Empty<FsNode>();
-                        continue;
-                    }
-
-                    if (w.Depth > 400) { child.Children = Array.Empty<FsNode>(); continue; }
-                    (subdirs ??= new()).Add(new Work(child, childPath, w.Depth + 1));
+                    child.IsLink = true;
+                    child.Children = Array.Empty<FsNode>();
+                    continue;
                 }
-                else
+
+                string childPath = Join(path, name);
+                if (_excluded.Count > 0 && _excluded.Contains(childPath))
                 {
-                    long size = ((long)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
-                    bool cloud = (attr & (Native.FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | Native.FILE_ATTRIBUTE_RECALL_ON_OPEN | Native.FILE_ATTRIBUTE_OFFLINE)) != 0;
-                    children.Add(new FsNode
-                    {
-                        Name = name,
-                        Parent = node,
-                        Size = cloud ? 0 : size,
-                        Files = 1,
-                        IsCloud = cloud,
-                        LastWrite = lastWrite,
-                    });
-                    Interlocked.Increment(ref _p.Files);
-                    if (!cloud) Interlocked.Add(ref _p.Bytes, size);
+                    child.Excluded = true;
+                    child.Children = Array.Empty<FsNode>();
+                    continue;
                 }
-            } while (Native.FindNextFileW(h, out fd));
-        }
-        finally
-        {
-            Native.FindClose(h);
+
+                if (w.Depth > 400) { child.Children = Array.Empty<FsNode>(); continue; }
+                (subdirs ??= new()).Add(new Work(child, childPath, w.Depth + 1));
+            }
+            else
+            {
+                long size = en.Size;
+                bool cloud = (attr & (Native.FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | Native.FILE_ATTRIBUTE_RECALL_ON_OPEN | Native.FILE_ATTRIBUTE_OFFLINE)) != 0;
+                // a second name of a file already counted (hard link): the bytes are on the disk only once
+                bool copy = !cloud && size > 0 && en.FileId is not (0 or -1) && !FirstTimeSeen(en.FileId);
+                children.Add(new FsNode
+                {
+                    Name = name,
+                    Parent = node,
+                    Size = cloud || copy ? 0 : size,
+                    Files = 1,
+                    IsCloud = cloud,
+                    IsHardLinkCopy = copy,
+                    LastWrite = en.LastWrite,
+                });
+                Interlocked.Increment(ref _p.Files);
+                if (!cloud && !copy) Interlocked.Add(ref _p.Bytes, size);
+            }
         }
 
         Interlocked.Increment(ref _p.Dirs);
