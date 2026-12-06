@@ -21,6 +21,9 @@ public sealed class AppState
 
     public enum EstimateKind { None, Previous, Drive, Folders }
 
+    /// <summary>Duration of the previous scan of the same folder, or 0 if unknown.</summary>
+    public double PreviousSeconds => _previous?.Seconds ?? 0;
+
     /// <summary>Estimated share of the running scan that is done (0..0.99) and how it was estimated.</summary>
     public (double fraction, EstimateKind kind, long expectedFiles, long expectedBytes) Estimate()
     {
@@ -67,7 +70,7 @@ public sealed class AppState
             Current = tree;
             RootDrive = drive != null && string.Equals(drive.Root, tree.Name, StringComparison.OrdinalIgnoreCase) ? drive : null;
             LastDuration = sw.Elapsed;
-            RememberTotals(tree);
+            RememberTotals(tree, sw.Elapsed.TotalSeconds);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { LastError = ex.Message; }
@@ -83,11 +86,12 @@ public sealed class AppState
     }
 
     /// <summary>Stores file counts of the scanned folder and its big subfolders to estimate future scans.</summary>
-    private static void RememberTotals(FsNode tree)
+    private static void RememberTotals(FsNode tree, double seconds)
     {
         var map = AppSettings.Current.LastScans;
         void Put(FsNode n) => map[Scanner.Normalize(n.FullPath)] = new ScanStat { Files = n.Files, Bytes = n.Size };
         Put(tree);
+        map[Scanner.Normalize(tree.FullPath)].Seconds = Math.Round(seconds, 1);
         foreach (var c in tree.Children ?? Array.Empty<FsNode>())
         {
             if (!c.IsDir || c.Files < 5000) continue;

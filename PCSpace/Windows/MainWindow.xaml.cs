@@ -172,15 +172,14 @@ public partial class MainWindow : Window
     }
 
     // ---------- Progress estimate & time left ----------
-    private readonly Queue<(DateTime t, double f)> _samples = new();
     private DateTime _scanStart;
-    private double? _etaSeconds;
+    private double? _etaShown;        // seconds left as last displayed
+    private DateTime _etaShownAt;
 
     private void ResetEstimate()
     {
-        _samples.Clear();
         _scanStart = DateTime.UtcNow;
-        _etaSeconds = null;
+        _etaShown = null;
         ScanBar.Value = 0;
         PercentText.Text = "";
         EtaText.Text = "";
@@ -207,22 +206,46 @@ public partial class MainWindow : Window
         ScanBar.Value = f;
         PercentText.Text = Fmt.Percent(f);
 
-        // Speed over the last ~8 seconds, smoothed, so the estimate doesn't jump around
-        _samples.Enqueue((now, f));
-        while (_samples.Count > 2 && (now - _samples.Peek().t).TotalSeconds > 8) _samples.Dequeue();
-        var first = _samples.Peek();
-        double dt = (now - first.t).TotalSeconds, df = f - first.f;
-        double? eta = null;
-        if (dt > 1.5 && df > 0) eta = (1 - f) * dt / df;
-        else if (f > 0.01) eta = elapsed * (1 - f) / f;
-        if (eta != null) _etaSeconds = _etaSeconds == null ? eta : _etaSeconds * 0.85 + eta * 0.15;
-
         if (kind != AppState.EstimateKind.Previous)
+        {
             EtaText.Text = Loc.F("Elapsed", Fmt.Duration(TimeSpan.FromSeconds(elapsed)));
+            return;
+        }
+
+        // Scanning speed is very uneven (thousands of tiny files fly by, big folders crawl), so the
+        // estimate uses the average speed of the whole scan, blended early on with how long the
+        // previous scan took, and the shown value counts down smoothly instead of following every swing.
+        double? raw = f > 0.005 ? elapsed * (1 - f) / f : null;
+        double prev = S.PreviousSeconds;
+        if (prev > 0)
+        {
+            double prior = Math.Max(0, prev - elapsed);
+            double w = Math.Clamp(f * 1.5, 0, 1);   // trust the current speed more as the scan goes on
+            raw = raw == null ? prior : w * raw.Value + (1 - w) * prior;
+        }
+
+        if (raw == null || elapsed < 3)
+        {
+            EtaText.Text = Loc.T("EtaEstimating");
+            return;
+        }
+        if (_etaShown == null) _etaShown = raw;
         else
-            EtaText.Text = elapsed < 2 || _etaSeconds == null || f < 0.01
-                ? Loc.T("EtaEstimating")
-                : Loc.F("EtaLeft", Fmt.Duration(TimeSpan.FromSeconds(Math.Max(1, Math.Round(_etaSeconds.Value)))));
+        {
+            double dt = (now - _etaShownAt).TotalSeconds;
+            double countdown = Math.Max(0, _etaShown.Value - dt);
+            // move towards the new estimate by ~4% per tick (time constant ≈ 3 s)
+            _etaShown = countdown + (raw.Value - countdown) * 0.04;
+        }
+        _etaShownAt = now;
+        EtaText.Text = Loc.F("EtaLeft", Fmt.Remaining(RoundEta(_etaShown.Value)));
+    }
+
+    /// <summary>Coarser steps for longer waits: nobody needs "4 min 17 s".</summary>
+    private static double RoundEta(double s)
+    {
+        double step = s >= 600 ? 60 : s >= 120 ? 15 : s >= 30 ? 5 : 1;
+        return Math.Max(1, Math.Ceiling(s / step) * step);
     }
 
     private void Stop_Click(object sender, RoutedEventArgs e) => S.Cancel();

@@ -7,6 +7,8 @@ public sealed class ScanStat
 {
     public long Files { get; set; }
     public long Bytes { get; set; }
+    /// <summary>How long the scan of this folder took (only for the folder that was scanned itself).</summary>
+    public double Seconds { get; set; }
 }
 
 public sealed class AppSettings

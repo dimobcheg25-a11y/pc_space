@@ -27,6 +27,14 @@ public static class Fmt
 
     public static string Date(DateTime dt) => dt == DateTime.MinValue ? "—" : dt.ToString("d", Loc.Culture);
 
+    /// <summary>Whole-second duration for "time left": "4 min", "2 min 15 s", "40 s".</summary>
+    public static string Remaining(double seconds)
+    {
+        int s = (int)Math.Round(seconds);
+        if (s < 60) return Loc.F("DurSec", s);
+        return s % 60 == 0 ? Loc.F("DurMin", s / 60) : Loc.F("DurMinSec", s / 60, s % 60);
+    }
+
     public static string Duration(TimeSpan t) =>
         t.TotalMinutes >= 1
             ? Loc.F("DurMinSec", (int)t.TotalMinutes, t.Seconds)
