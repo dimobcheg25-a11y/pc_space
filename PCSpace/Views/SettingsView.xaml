@@ -164,6 +164,7 @@
                         <StackPanel>
                             <TextBlock Text="{l:T UpdateAuto}" Style="{StaticResource RowLabel}"/>
                             <TextBlock Text="{l:T UpdateAutoDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,2,16,0"/>
+                            <TextBlock Text="{l:T UpdateFolderHint}" Style="{StaticResource Dim}" FontSize="12" Margin="0,4,16,0"/>
                         </StackPanel>
                     </DockPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
@@ -176,6 +177,9 @@
                         <Button x:Name="UpdInstallBtn" Style="{StaticResource AccentBtn}" Margin="8,0,0,0" Click="UpdInstall_Click" Visibility="Collapsed"/>
                         <Button x:Name="UpdNotesBtn" Style="{StaticResource GhostBtn}" Margin="8,0,0,0" Content="{l:T UpdateWhatsNew}" Click="UpdNotes_Click" Visibility="Collapsed"/>
                     </StackPanel>
+                    <Border x:Name="UpdFolderWarn" Background="{StaticResource WarnSoft}" CornerRadius="8" Padding="12,8" Margin="0,10,0,0" Visibility="Collapsed">
+                        <TextBlock x:Name="UpdFolderWarnText" Foreground="{StaticResource Warn}" FontSize="12" TextWrapping="Wrap"/>
+                    </Border>
                     <TextBlock x:Name="UpdStatus" Foreground="{StaticResource TextDim}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>

@@ -50,7 +50,20 @@ public static class Updater
     public static bool IsDevBuild =>
         Debugger.IsAttached || (Environment.ProcessPath ?? "").Contains(@"\bin\", StringComparison.OrdinalIgnoreCase);
 
-    private static string ExeDir => Path.GetDirectoryName(Environment.ProcessPath!)!;
+    public static string ExeDir => Path.GetDirectoryName(Environment.ProcessPath!)!;
+
+    /// <summary>True if PC Space can create files next to its exe (needed to swap in a new version).</summary>
+    public static bool CanReplaceSelf()
+    {
+        try
+        {
+            string probe = Path.Combine(ExeDir, $".pcspace-write-test-{Environment.ProcessId}");
+            File.WriteAllBytes(probe, Array.Empty<byte>());
+            File.Delete(probe);
+            return true;
+        }
+        catch { return false; }
+    }
     private static string OldExe => Path.Combine(ExeDir, "PCSpace.old.exe");
     private static string TempFile => Path.Combine(ExeDir, "PCSpace.update.tmp");
 

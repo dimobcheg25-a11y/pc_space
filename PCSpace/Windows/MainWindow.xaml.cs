@@ -376,6 +376,8 @@ public partial class MainWindow : Window
         Overview.Refresh(); Largest.Relocalize(); Types.Relocalize(); Search.Relocalize(); Cleanup.Relocalize(); SettingsPanel.OnShown();
     }
 
+    private void Feedback_Click(object sender, RoutedEventArgs e) => FeedbackDialog.Show(this);
+
     private void Widget_Click(object sender, RoutedEventArgs e)
     {
         App.Instance.SetWidgetEnabled(!AppSettings.Current.WidgetEnabled);

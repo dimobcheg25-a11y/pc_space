@@ -160,6 +160,9 @@ public partial class SettingsView : UserControl
             UpdInstallBtn.Content = App.Instance.IsInstallingUpdate ? Loc.T("UpdateDownloading") : Loc.F("UpdateInstallVersion", u.Version.ToString(3));
             UpdInstallBtn.IsEnabled = !App.Instance.IsInstallingUpdate;
         }
+        bool writable = !configured || Updater.IsDevBuild || Updater.CanReplaceSelf();
+        UpdFolderWarn.Visibility = writable ? Visibility.Collapsed : Visibility.Visible;
+        if (!writable) UpdFolderWarnText.Text = Loc.F("UpdateFolderBlocked", Updater.ExeDir);
         UpdStatus.Text = !configured ? Loc.T("UpdateNotConfigured")
             : _updMessage ?? (u != null ? Loc.F("UpdateAvailable", u.Version.ToString(3)) : "");
     }

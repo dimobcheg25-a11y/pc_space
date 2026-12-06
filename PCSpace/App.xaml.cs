@@ -16,7 +16,8 @@ public partial class App : Application
     public MainWindow? MainWin { get; private set; }
     public WidgetWindow? Widget { get; private set; }
 
-    private static string InstanceKey => "PCSpace." + Environment.UserName;
+    // Dev builds (bin\...) run beside the installed copy instead of handing over to it
+    private static string InstanceKey => "PCSpace." + Environment.UserName + (Updater.IsDevBuild ? ".Dev" : "");
 
     protected override void OnStartup(StartupEventArgs e)
     {

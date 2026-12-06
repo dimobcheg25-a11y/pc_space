@@ -87,7 +87,17 @@
                         </Border>
                         <Border Height="1" Background="{StaticResource BorderBrush}" Margin="4,0,4,8"/>
                         <RadioButton x:Name="NavSettings" GroupName="nav" Style="{StaticResource NavItem}" Tag="&#xE713;" Content="{l:T NavSettings}" Checked="Nav_Checked"/>
-                        <Button x:Name="WidgetBtn" Style="{StaticResource ItemBtn}" Click="Widget_Click" Padding="10,8">
+                        <Button Style="{StaticResource ItemBtn}" Click="Feedback_Click" AutomationProperties.Name="{l:T NavFeedback}" Padding="10,8" ToolTip="{l:T FeedbackTip}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xED15;" Style="{StaticResource Icon}" FontSize="15" Foreground="{StaticResource TextDim}"/>
+                                <TextBlock Grid.Column="1" Text="{l:T NavFeedback}" Foreground="{StaticResource TextDim}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Button>
+                        <Button x:Name="WidgetBtn" AutomationProperties.Name="{l:T DesktopWidget}" Style="{StaticResource ItemBtn}" Click="Widget_Click" Padding="10,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="28"/>
