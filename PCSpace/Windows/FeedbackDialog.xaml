@@ -4,19 +4,19 @@
         xmlns:l="clr-namespace:PCSpace.Localization"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         SizeToContent="Height" Width="560" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        Title="{l:T FeedbackTitle}" FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{StaticResource Text}">
-    <Border Margin="16" Background="{StaticResource Surface}" BorderBrush="#343A47" BorderThickness="1" CornerRadius="14" Padding="24,22">
+        Title="{l:T FeedbackTitle}" FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{DynamicResource Text}">
+    <Border Margin="16" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource PopupBorder}" BorderThickness="1" CornerRadius="14" Padding="24,22">
         <Border.Effect>
             <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.5"/>
         </Border.Effect>
         <StackPanel>
             <StackPanel Orientation="Horizontal">
-                <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource AccentSoft}">
-                    <TextBlock Text="&#xED15;" Style="{StaticResource Icon}" FontSize="16" Foreground="{StaticResource Accent}" HorizontalAlignment="Center"/>
+                <Border Width="36" Height="36" CornerRadius="18" Background="{DynamicResource AccentSoft}">
+                    <TextBlock Text="&#xED15;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
                 </Border>
                 <TextBlock Text="{l:T FeedbackTitle}" Style="{StaticResource H2}" FontSize="16" Margin="14,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
-            <TextBlock Text="{l:T FeedbackIntro}" Margin="0,14,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextDim}" LineHeight="19"/>
+            <TextBlock Text="{l:T FeedbackIntro}" Margin="0,14,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextDim}" LineHeight="19"/>
 
             <Border Style="{StaticResource SegBox}" HorizontalAlignment="Left" Margin="0,16,0,0">
                 <StackPanel Orientation="Horizontal">
@@ -30,10 +30,10 @@
             <TextBox x:Name="BodyBox" Margin="0,10,0,0" Tag="{l:T FeedbackBodyHint}" Height="150" AcceptsReturn="True"
                      TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MaxLength="4000" TextChanged="Input_Changed"/>
             <CheckBox x:Name="SysInfoBox" Margin="0,12,0,0" IsChecked="True" Content="{l:T FeedbackSysInfo}"/>
-            <TextBlock x:Name="SysInfoText" Margin="26,2,0,0" FontSize="12" Foreground="{StaticResource TextDim}"/>
+            <TextBlock x:Name="SysInfoText" Margin="26,2,0,0" FontSize="12" Foreground="{DynamicResource TextDim}"/>
 
-            <Border Margin="0,14,0,0" Background="{StaticResource Surface2}" CornerRadius="8" Padding="12,10">
-                <TextBlock Text="{l:T FeedbackPrivacy}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextDim}" LineHeight="18"/>
+            <Border Margin="0,14,0,0" Background="{DynamicResource Surface2}" CornerRadius="8" Padding="12,10">
+                <TextBlock Text="{l:T FeedbackPrivacy}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextDim}" LineHeight="18"/>
             </Border>
 
             <DockPanel Margin="0,20,0,0">

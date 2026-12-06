@@ -11,26 +11,26 @@
 
         <Grid>
             <c:Sunburst x:Name="Chart" Margin="10,6,10,26"/>
-            <TextBlock Text="{l:T ChartHint}" VerticalAlignment="Bottom" HorizontalAlignment="Center" Foreground="{StaticResource TextFaint}" FontSize="11.5"/>
+            <TextBlock Text="{l:T ChartHint}" VerticalAlignment="Bottom" HorizontalAlignment="Center" Foreground="{DynamicResource TextFaint}" FontSize="11.5"/>
         </Grid>
 
         <Border Grid.Column="1" Style="{StaticResource Card}" Padding="0" Margin="12,0,0,0">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="18,16,18,10">
                     <TextBlock x:Name="CurName" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="CurPath" Foreground="{StaticResource TextFaint}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,14"/>
+                    <TextBlock x:Name="CurPath" Foreground="{DynamicResource TextFaint}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,14"/>
                     <UniformGrid Columns="3">
                         <StackPanel>
                             <TextBlock x:Name="StatSize" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="{l:T StatSize}" Foreground="{StaticResource TextDim}" FontSize="11.5"/>
+                            <TextBlock Text="{l:T StatSize}" Foreground="{DynamicResource TextDim}" FontSize="11.5"/>
                         </StackPanel>
                         <StackPanel>
                             <TextBlock x:Name="StatFiles" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="{l:T StatFiles}" Foreground="{StaticResource TextDim}" FontSize="11.5"/>
+                            <TextBlock Text="{l:T StatFiles}" Foreground="{DynamicResource TextDim}" FontSize="11.5"/>
                         </StackPanel>
                         <StackPanel>
                             <TextBlock x:Name="StatDirs" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="{l:T StatFolders}" Foreground="{StaticResource TextDim}" FontSize="11.5"/>
+                            <TextBlock Text="{l:T StatFolders}" Foreground="{DynamicResource TextDim}" FontSize="11.5"/>
                         </StackPanel>
                     </UniformGrid>
 
@@ -42,32 +42,32 @@
                                 <ColumnDefinition x:Name="ColHidden"/>
                                 <ColumnDefinition x:Name="ColFree"/>
                             </Grid.ColumnDefinitions>
-                            <Border Background="{StaticResource Accent}" CornerRadius="4,0,0,4"/>
-                            <Border Grid.Column="1" Background="{StaticResource Warn}"/>
-                            <Border Grid.Column="2" Background="{StaticResource Surface3}" CornerRadius="0,4,4,0"/>
+                            <Border Background="{DynamicResource Accent}" CornerRadius="4,0,0,4"/>
+                            <Border Grid.Column="1" Background="{DynamicResource Warn}"/>
+                            <Border Grid.Column="2" Background="{DynamicResource Surface3}" CornerRadius="0,4,4,0"/>
                         </Grid>
                         <StackPanel Margin="0,8,0,0">
                             <DockPanel Margin="0,2">
-                                <TextBlock x:Name="LegScanned" DockPanel.Dock="Right" Foreground="{StaticResource TextDim}" FontSize="12"/>
-                                <Ellipse Width="8" Height="8" Fill="{StaticResource Accent}" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="LegScanned" DockPanel.Dock="Right" Foreground="{DynamicResource TextDim}" FontSize="12"/>
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource Accent}" Margin="0,0,8,0"/>
                                 <TextBlock Text="{l:T LegendScanned}" FontSize="12"/>
                             </DockPanel>
                             <DockPanel Margin="0,2" ToolTip="{l:T LegendHiddenTip}">
-                                <TextBlock x:Name="LegHidden" DockPanel.Dock="Right" Foreground="{StaticResource TextDim}" FontSize="12"/>
-                                <Ellipse Width="8" Height="8" Fill="{StaticResource Warn}" Margin="0,0,8,0"/>
-                                <TextBlock FontSize="12"><Run Text="{l:T LegendHidden}"/> <Run Text="&#xE946;" FontFamily="{StaticResource Icons}" FontSize="10" Foreground="{StaticResource TextFaint}"/></TextBlock>
+                                <TextBlock x:Name="LegHidden" DockPanel.Dock="Right" Foreground="{DynamicResource TextDim}" FontSize="12"/>
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource Warn}" Margin="0,0,8,0"/>
+                                <TextBlock FontSize="12"><Run Text="{l:T LegendHidden}"/> <Run Text="&#xE946;" FontFamily="{StaticResource Icons}" FontSize="10" Foreground="{DynamicResource TextFaint}"/></TextBlock>
                             </DockPanel>
                             <DockPanel Margin="0,2">
-                                <TextBlock x:Name="LegFree" DockPanel.Dock="Right" Foreground="{StaticResource TextDim}" FontSize="12"/>
-                                <Ellipse Width="8" Height="8" Fill="{StaticResource Surface3}" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="LegFree" DockPanel.Dock="Right" Foreground="{DynamicResource TextDim}" FontSize="12"/>
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource Surface3}" Margin="0,0,8,0"/>
                                 <TextBlock Text="{l:T LegendFree}" FontSize="12"/>
                             </DockPanel>
-                            <TextBlock x:Name="OvercountNote" Text="{l:T OvercountNote}" FontSize="11" Foreground="{StaticResource TextFaint}"
+                            <TextBlock x:Name="OvercountNote" Text="{l:T OvercountNote}" FontSize="11" Foreground="{DynamicResource TextFaint}"
                                        TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
-                <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource BorderBrush}"/>
+                <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource BorderBrush}"/>
 
                 <ListBox x:Name="Items" Padding="8,6" MouseDoubleClick="Items_DoubleClick" SelectionChanged="Items_SelectionChanged"
                          PreviewMouseRightButtonUp="Items_RightClick" KeyDown="Items_KeyDown">
@@ -92,12 +92,12 @@
                                 <TextBlock Grid.RowSpan="2" Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="15" Foreground="{Binding Color}"/>
                                 <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis">
                                     <Run Text="{Binding Name, Mode=OneWay}"/>
-                                    <Run Text="{Binding Note, Mode=OneWay}" Foreground="{StaticResource TextFaint}" FontSize="11"/>
+                                    <Run Text="{Binding Note, Mode=OneWay}" Foreground="{DynamicResource TextFaint}" FontSize="11"/>
                                 </TextBlock>
-                                <TextBlock Grid.Column="2" Text="{Binding SizeText}" Foreground="{StaticResource TextDim}" Margin="12,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock Grid.Column="2" Text="{Binding SizeText}" Foreground="{DynamicResource TextDim}" Margin="12,0,0,0" HorizontalAlignment="Right"/>
                                 <ProgressBar Grid.Row="1" Grid.Column="1" Style="{StaticResource Bar}" Height="3" Value="{Binding Fraction, Mode=OneWay}"
                                              Foreground="{Binding Color}" Margin="0,6,0,1" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding PercentText}" FontSize="11" Foreground="{StaticResource TextFaint}" HorizontalAlignment="Right"/>
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding PercentText}" FontSize="11" Foreground="{DynamicResource TextFaint}" HorizontalAlignment="Right"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>

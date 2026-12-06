@@ -43,14 +43,16 @@ public sealed class Sunburst : FrameworkElement
     private bool _hoverCenter;
     private FsNode? _highlight;
     private double _r0, _ringW, _cx, _cy;
-    private static readonly Brush RestBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x3A, 0x40, 0x4C)));
-    private static readonly Brush RestHover = Freeze(new SolidColorBrush(Color.FromRgb(0x4B, 0x53, 0x63)));
-    private static readonly Brush CenterBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x1C, 0x20, 0x29)));
-    private static readonly Brush CenterHover = Freeze(new SolidColorBrush(Color.FromRgb(0x26, 0x2B, 0x36)));
-    private static readonly Brush TextBrush = Freeze(new SolidColorBrush(Color.FromRgb(0xE9, 0xEC, 0xF2)));
-    private static readonly Brush DimBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x98, 0xA2, 0xB3)));
-    private static readonly Pen SepPen = Freeze(new Pen(new SolidColorBrush(Color.FromRgb(0x0E, 0x10, 0x14)), 1.2));
-    private static readonly Pen HoverPen = Freeze(new Pen(Brushes.White, 1.5));
+    // Colors that follow the app theme (segment colors stay the same in every theme)
+    private static Brush RestBrush => ThemeManager.Brush("InputBorder");
+    private static Brush RestHover => ThemeManager.Brush("Control");
+    private static Brush CenterBrush => ThemeManager.Brush("Surface2");
+    private static Brush CenterHover => ThemeManager.Brush("Surface3");
+    private static Brush TextBrush => ThemeManager.Brush("Text");
+    private static Brush DimBrush => ThemeManager.Brush("TextDim");
+    private static Pen? _sepPen, _hoverPen;
+    private static Pen SepPen => _sepPen ??= Freeze(new Pen(ThemeManager.Brush("Bg"), 1.2));
+    private static Pen HoverPen => _hoverPen ??= Freeze(new Pen(ThemeManager.IsDark ? Brushes.White : ThemeManager.Brush("Text"), 1.5));
     private static readonly Typeface Face = new(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
     private static readonly Typeface FaceBold = new(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
@@ -65,6 +67,14 @@ public sealed class Sunburst : FrameworkElement
         Cursor = Cursors.Arrow;
         RenderTransformOrigin = new Point(0.5, 0.5);
         RenderTransform = new ScaleTransform(1, 1);
+        Loaded += (_, _) => ThemeManager.Changed += OnThemeChanged;
+        Unloaded += (_, _) => ThemeManager.Changed -= OnThemeChanged;
+    }
+
+    private void OnThemeChanged()
+    {
+        _sepPen = _hoverPen = null;
+        Rebuild();
     }
 
     private static T Freeze<T>(T f) where T : Freezable { f.Freeze(); return f; }

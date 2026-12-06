@@ -21,6 +21,8 @@ public partial class WidgetWindow : Window
     {
         InitializeComponent();
         _timer.Tick += (_, _) => Refresh();
+        ThemeManager.Changed += Render;   // drive bars use the app accent
+        Closed += (_, _) => ThemeManager.Changed -= Render;
         SourceInitialized += OnSourceInitialized;
         Loc.Instance.LanguageChanged += OnLanguageChanged;
         MouseRightButtonUp += (_, e) => { ShowMenu(); e.Handled = true; };
@@ -134,7 +136,7 @@ public partial class WidgetWindow : Window
     private void Render()
     {
         var visible = _drives.Where(d => !St.WidgetHiddenDrives.Contains(d.Letter, StringComparer.OrdinalIgnoreCase)).ToList();
-        List.ItemsSource = visible.Select(d => new DriveVM(d)
+        List.ItemsSource = visible.Select(d => new DriveVM(d, St.WidgetTheme != "light")
         {
             ModelVisibility = St.WidgetShowModel && !string.IsNullOrEmpty(d.Model) ? Visibility.Visible : Visibility.Collapsed,
         }).ToList();

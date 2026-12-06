@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         S.ScanFinished += OnScanFinished;
         S.CurrentChanged += OnCurrentChanged;
         Loc.Instance.LanguageChanged += OnLanguageChanged;
+        ThemeManager.Changed += OnThemeChanged;
 
         _progressTimer.Tick += (_, _) => UpdateProgress();
         _drivesTimer.Tick += (_, _) => RefreshDrives();
@@ -67,10 +68,17 @@ public partial class MainWindow : Window
         App.Instance.UpdateStateChanged -= OnUpdateState;
         _progressTimer.Stop();
         _drivesTimer.Stop();
+        ThemeManager.Changed -= OnThemeChanged;
         base.OnClosed(e);
     }
 
     // ---------- Drives & quick access ----------
+    private void OnThemeChanged()
+    {
+        BuildCrumbs();
+        RefreshDrives();
+    }
+
     private async void RefreshDrives()
     {
         var drives = await Task.Run(DriveService.GetDrives);

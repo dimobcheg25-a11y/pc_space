@@ -14,9 +14,9 @@
                 <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="16" Foreground="{Binding Color}"/>
                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{StaticResource TextFaint}" TextTrimming="CharacterEllipsis" Visibility="{Binding PathVisibility}"/>
+                    <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{DynamicResource TextFaint}" TextTrimming="CharacterEllipsis" Visibility="{Binding PathVisibility}"/>
                 </StackPanel>
-                <TextBlock Grid.Column="2" Text="{Binding DateText}" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                <TextBlock Grid.Column="2" Text="{Binding DateText}" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                 <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right"/>
             </Grid>
         </DataTemplate>
@@ -27,7 +27,7 @@
             <TextBlock Text="{l:T LargestTitle}" Style="{StaticResource H1}"/>
             <TextBlock x:Name="ScopeText" Style="{StaticResource Dim}" Margin="0,4,0,14"/>
             <WrapPanel>
-                <TextBlock Text="{l:T ModifiedFilter}" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBlock Text="{l:T ModifiedFilter}" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <Border Style="{StaticResource SegBox}">
                     <StackPanel Orientation="Horizontal">
                         <RadioButton GroupName="age" Style="{StaticResource Seg}" Content="{l:T AgeAny}" Tag="0" IsChecked="True" Checked="Age_Checked"/>
@@ -36,7 +36,7 @@
                         <RadioButton GroupName="age" Style="{StaticResource Seg}" Content="{l:T Age2y}" Tag="24" Checked="Age_Checked"/>
                     </StackPanel>
                 </Border>
-                <TextBlock x:Name="TotalText" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                <TextBlock x:Name="TotalText" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="16,0,0,0"/>
             </WrapPanel>
         </StackPanel>
 
@@ -44,7 +44,7 @@
             <Grid>
                 <ListBox x:Name="List" ItemTemplate="{StaticResource FileRow}" MouseDoubleClick="List_DoubleClick"
                          PreviewMouseRightButtonUp="List_RightClick" KeyDown="List_KeyDown"/>
-                <TextBlock x:Name="Busy" Text="{l:T Calculating}" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                <TextBlock x:Name="Busy" Text="{l:T Calculating}" Foreground="{DynamicResource TextDim}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
             </Grid>
         </Border>
     </DockPanel>

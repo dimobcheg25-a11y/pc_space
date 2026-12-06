@@ -8,7 +8,7 @@
             <TextBlock x:Name="ScopeText" Style="{StaticResource Dim}" Margin="0,4,0,14"/>
             <Grid>
                 <TextBox x:Name="Query" Tag="{l:T SearchPlaceholder}" TextChanged="Query_TextChanged" Padding="38,10,10,10" FontSize="14"/>
-                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Foreground="{StaticResource TextFaint}" Margin="14,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Foreground="{DynamicResource TextFaint}" Margin="14,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"/>
             </Grid>
             <WrapPanel Margin="0,12,0,0">
                 <Border Style="{StaticResource SegBox}" Margin="0,0,12,6">
@@ -26,7 +26,7 @@
                         <RadioButton GroupName="size" Style="{StaticResource Seg}" Content="&gt; 1 GB" Tag="1024" Checked="Size_Checked" x:Name="Size1G"/>
                     </StackPanel>
                 </Border>
-                <TextBlock x:Name="CountText" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" Margin="4,0,0,6"/>
+                <TextBlock x:Name="CountText" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="4,0,0,6"/>
             </WrapPanel>
         </StackPanel>
 
@@ -45,16 +45,16 @@
                                 <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="16" Foreground="{Binding Color}"/>
                                 <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{StaticResource TextFaint}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{DynamicResource TextFaint}" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
-                                <TextBlock Grid.Column="2" Text="{Binding DateText}" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                <TextBlock Grid.Column="2" Text="{Binding DateText}" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                 <TextBlock Grid.Column="3" Text="{Binding SizeText}" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
                 <StackPanel x:Name="Hint" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="30" Foreground="{StaticResource TextFaint}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="30" Foreground="{DynamicResource TextFaint}" HorizontalAlignment="Center"/>
                     <TextBlock Text="{l:T SearchHint}" Style="{StaticResource Dim}" TextAlignment="Center" Margin="0,10,0,0" MaxWidth="420"/>
                 </StackPanel>
             </Grid>

@@ -11,13 +11,14 @@ public static class UiColors
     public static SolidColorBrush B(string hex) { var b = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!; b.Freeze(); return b; }
     public static SolidColorBrush B(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
-    public static readonly SolidColorBrush Ok = B("#8B5CF6");
+    /// <summary>Normal drive fill follows the accent of the app theme.</summary>
+    public static SolidColorBrush Ok => B(ThemeManager.Current.Accent);
     public static readonly SolidColorBrush Mid = B("#F59E0B");
     public static readonly SolidColorBrush High = B("#F43F5E");
 
     public static SolidColorBrush ForUsage(double f) => f >= 0.9 ? High : f >= 0.75 ? Mid : Ok;
 
-    public static (string text, SolidColorBrush fg, SolidColorBrush bg) Media(MediaKind k)
+    public static (string text, SolidColorBrush fg, SolidColorBrush bg) Media(MediaKind k, bool darkBackground)
     {
         (string key, string hex) = k switch
         {
@@ -33,6 +34,8 @@ public static class UiColors
             _ => ("MediaUnknown", "#94A3B8"),
         };
         var c = (Color)ColorConverter.ConvertFromString(hex);
+        // pastel badge text is hard to read on light backgrounds: use a darker shade there
+        if (!darkBackground) c = Color.FromRgb((byte)(c.R * 0.62), (byte)(c.G * 0.62), (byte)(c.B * 0.62));
         return (Loc.T(key), B(c), B(Color.FromArgb(0x24, c.R, c.G, c.B)));
     }
 
@@ -47,10 +50,12 @@ public static class UiColors
 
 public sealed class DriveVM
 {
-    public DriveVM(DriveSnapshot d)
+    public DriveVM(DriveSnapshot d) : this(d, ThemeManager.IsDark) { }
+
+    public DriveVM(DriveSnapshot d, bool darkBackground)
     {
         Drive = d;
-        var (text, fg, bg) = UiColors.Media(d.Media);
+        var (text, fg, bg) = UiColors.Media(d.Media, darkBackground);
         MediaText = text; MediaBrush = fg; MediaBg = bg;
         BarBrush = UiColors.ForUsage(d.UsedFraction);
     }

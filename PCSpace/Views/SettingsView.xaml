@@ -10,7 +10,29 @@
         <Style x:Key="RowLabel" TargetType="TextBlock">
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        </Style>
+        <Style x:Key="ThemeTile" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Margin" Value="0,0,6,10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="12" Padding="6">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </UserControl.Resources>
 
@@ -29,8 +51,17 @@
                                 <RadioButton x:Name="LEn" GroupName="slang" Style="{StaticResource Seg}" Content="English" Tag="en" Checked="Lang_Checked"/>
                             </StackPanel>
                         </Border>
-                        <TextBlock Text="{l:T LanguageDesc}" Style="{StaticResource RowLabel}" Foreground="{StaticResource TextDim}"/>
+                        <TextBlock Text="{l:T LanguageDesc}" Style="{StaticResource RowLabel}" Foreground="{DynamicResource TextDim}"/>
                     </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- App theme -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{l:T ThemeTitle}" Style="{StaticResource H2}"/>
+                    <TextBlock Text="{l:T ThemeDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,4,0,12"/>
+                    <WrapPanel x:Name="ThemeTiles" Margin="-6,0,0,-10"/>
                 </StackPanel>
             </Border>
 
@@ -85,14 +116,14 @@
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <TextBlock x:Name="OpacityText" Width="44" Foreground="{StaticResource TextDim}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="OpacityText" Width="44" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center"/>
                             <Slider x:Name="WOpacity" Width="220" Minimum="0.3" Maximum="1" ValueChanged="Slider_Changed"/>
                         </StackPanel>
                         <TextBlock Text="{l:T WidgetOpacity}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <TextBlock x:Name="WidthText" Width="44" Foreground="{StaticResource TextDim}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="WidthText" Width="44" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center"/>
                             <Slider x:Name="WWidth" Width="220" Minimum="220" Maximum="460" ValueChanged="Slider_Changed"/>
                         </StackPanel>
                         <TextBlock Text="{l:T WidgetWidth}" Style="{StaticResource RowLabel}"/>
@@ -138,7 +169,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                         <Button Content="{l:T Save}" Click="SaveExcluded_Click"/>
                         <Button Content="{l:T AddFolder}" Click="AddExcluded_Click" Margin="8,0,0,0"/>
-                        <TextBlock x:Name="SavedText" Foreground="{StaticResource Teal}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                        <TextBlock x:Name="SavedText" Foreground="{DynamicResource Teal}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                     </StackPanel>
                     <DockPanel Style="{StaticResource Row}" Margin="0,18,0,0">
                         <Border DockPanel.Dock="Right" Style="{StaticResource SegBox}">
@@ -177,10 +208,10 @@
                         <Button x:Name="UpdInstallBtn" Style="{StaticResource AccentBtn}" Margin="8,0,0,0" Click="UpdInstall_Click" Visibility="Collapsed"/>
                         <Button x:Name="UpdNotesBtn" Style="{StaticResource GhostBtn}" Margin="8,0,0,0" Content="{l:T UpdateWhatsNew}" Click="UpdNotes_Click" Visibility="Collapsed"/>
                     </StackPanel>
-                    <Border x:Name="UpdFolderWarn" Background="{StaticResource WarnSoft}" CornerRadius="8" Padding="12,8" Margin="0,10,0,0" Visibility="Collapsed">
-                        <TextBlock x:Name="UpdFolderWarnText" Foreground="{StaticResource Warn}" FontSize="12" TextWrapping="Wrap"/>
+                    <Border x:Name="UpdFolderWarn" Background="{DynamicResource WarnSoft}" CornerRadius="8" Padding="12,8" Margin="0,10,0,0" Visibility="Collapsed">
+                        <TextBlock x:Name="UpdFolderWarnText" Foreground="{DynamicResource Warn}" FontSize="12" TextWrapping="Wrap"/>
                     </Border>
-                    <TextBlock x:Name="UpdStatus" Foreground="{StaticResource TextDim}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="UpdStatus" Foreground="{DynamicResource TextDim}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
 
@@ -188,11 +219,11 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE83D;" Style="{StaticResource Icon}" Foreground="{StaticResource Teal}" FontSize="16" Margin="0,0,10,0"/>
+                        <TextBlock Text="&#xE83D;" Style="{StaticResource Icon}" Foreground="{DynamicResource Teal}" FontSize="16" Margin="0,0,10,0"/>
                         <TextBlock Text="{l:T SafetyTitle}" Style="{StaticResource H2}"/>
                     </StackPanel>
                     <TextBlock Text="{l:T SafetyText}" Style="{StaticResource Dim}" Margin="0,10,0,0" LineHeight="21"/>
-                    <TextBlock x:Name="VersionText" Foreground="{StaticResource TextFaint}" FontSize="11.5" Margin="0,14,0,0"/>
+                    <TextBlock x:Name="VersionText" Foreground="{DynamicResource TextFaint}" FontSize="11.5" Margin="0,14,0,0"/>
                 </StackPanel>
             </Border>
         </StackPanel>

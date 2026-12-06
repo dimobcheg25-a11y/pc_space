@@ -17,12 +17,90 @@ public partial class SettingsView : UserControl
     {
         InitializeComponent();
         VersionText.Text = "PC Space " + (typeof(SettingsView).Assembly.GetName().Version?.ToString(3) ?? "");
+        BuildThemeTiles();
+    }
+
+    // ---------- App theme ----------
+    private void BuildThemeTiles()
+    {
+        var ids = new[] { ThemeManager.SystemId }.Concat(ThemeManager.Palettes.Select(p => p.Id));
+        foreach (var id in ids)
+        {
+            var preview = id == ThemeManager.SystemId
+                ? SplitPreview(ThemeManager.Palettes[0], ThemeManager.Palettes[3])
+                : Preview(ThemeManager.Palettes.First(p => p.Id == id), 92);
+            var label = new TextBlock { FontSize = 12, Margin = new Thickness(2, 7, 0, 1), HorizontalAlignment = HorizontalAlignment.Center };
+            label.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding($"[Theme_{id}]") { Source = Loc.Instance });
+            label.SetResourceReference(TextBlock.ForegroundProperty, "Text");
+            var rb = new RadioButton
+            {
+                GroupName = "apptheme", Tag = id, Style = (Style)Resources["ThemeTile"],
+                Content = new StackPanel { Children = { preview, label } },
+            };
+            rb.SetBinding(System.Windows.Automation.AutomationProperties.NameProperty,
+                new System.Windows.Data.Binding($"[Theme_{id}]") { Source = Loc.Instance });
+            rb.Checked += AppTheme_Checked;
+            ThemeTiles.Children.Add(rb);
+        }
+    }
+
+    /// <summary>A tiny picture of the app window in the given colors.</summary>
+    private static FrameworkElement Preview(AppPalette p, double width)
+    {
+        static System.Windows.Media.Brush B(System.Windows.Media.Color c) => new System.Windows.Media.SolidColorBrush(c);
+        var g = new Grid { Width = width, Height = 66 };
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width * 0.28) });
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        var side = new Border { Background = B(p.Surface), BorderBrush = B(p.Border), BorderThickness = new Thickness(0, 0, 1, 0) };
+        var sideItems = new StackPanel { Margin = new Thickness(5, 8, 5, 0) };
+        sideItems.Children.Add(new Border { Height = 5, CornerRadius = new CornerRadius(2), Background = B(p.Accent), Margin = new Thickness(0, 0, 0, 5) });
+        for (int i = 0; i < 3; i++)
+            sideItems.Children.Add(new Border { Height = 4, CornerRadius = new CornerRadius(2), Background = B(p.TextFaint), Margin = new Thickness(0, 0, 4, 5), Opacity = 0.7 });
+        side.Child = sideItems;
+        g.Children.Add(side);
+        var card = new Border
+        {
+            Background = B(p.Surface), BorderBrush = B(p.Border), BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4), Margin = new Thickness(6, 8, 6, 8), Padding = new Thickness(5),
+        };
+        var lines = new StackPanel();
+        lines.Children.Add(new Border { Height = 5, Width = 30, HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(2), Background = B(p.Text), Margin = new Thickness(0, 0, 0, 5) });
+        lines.Children.Add(new Border { Height = 4, CornerRadius = new CornerRadius(2), Background = B(p.TextDim), Margin = new Thickness(0, 0, 8, 6), Opacity = 0.8 });
+        var bar = new Grid { Height = 5 };
+        bar.Children.Add(new Border { CornerRadius = new CornerRadius(2), Background = B(p.Surface3) });
+        bar.Children.Add(new Border { CornerRadius = new CornerRadius(2), Background = B(p.Accent), Width = 26, HorizontalAlignment = HorizontalAlignment.Left });
+        lines.Children.Add(bar);
+        card.Child = lines;
+        Grid.SetColumn(card, 1);
+        g.Children.Add(card);
+        return new Border { Background = B(p.Bg), CornerRadius = new CornerRadius(7), Child = g, ClipToBounds = true,
+                            BorderBrush = B(p.Border), BorderThickness = new Thickness(1) };
+    }
+
+    private static FrameworkElement SplitPreview(AppPalette dark, AppPalette light)
+    {
+        var g = new Grid { Width = 92, Height = 68 };
+        var left = Preview(dark, 92);
+        var right = Preview(light, 92);
+        right.Clip = new System.Windows.Media.RectangleGeometry(new Rect(46, 0, 46, 68));
+        g.Children.Add(left);
+        g.Children.Add(right);
+        return g;
+    }
+
+    private void AppTheme_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_loading || sender is not RadioButton { Tag: string id }) return;
+        St.AppTheme = id;
+        AppSettings.Save();
+        ThemeManager.Apply(id);
     }
 
     public async void OnShown()
     {
         _loading = true;
         (Loc.Instance.IsUk ? LUk : LEn).IsChecked = true;
+        foreach (RadioButton rb in ThemeTiles.Children) rb.IsChecked = (string)rb.Tag == (St.AppTheme ?? ThemeManager.SystemId);
         WEnabled.IsChecked = St.WidgetEnabled;
         WAutostart.IsChecked = Autostart.IsEnabled;
         ShellMenu.IsChecked = ShellIntegration.IsEnabled;

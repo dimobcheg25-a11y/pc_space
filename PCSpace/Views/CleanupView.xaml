@@ -6,11 +6,11 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="{l:T CleanupTitle}" Style="{StaticResource H1}"/>
             <TextBlock Text="{l:T CleanupSubtitle}" Style="{StaticResource Dim}" Margin="0,4,0,12" MaxWidth="860" HorizontalAlignment="Left"/>
-            <Border x:Name="AdminHint" Background="{StaticResource WarnSoft}" CornerRadius="10" Padding="14,10" Margin="0,0,0,12">
+            <Border x:Name="AdminHint" Background="{DynamicResource WarnSoft}" CornerRadius="10" Padding="14,10" Margin="0,0,0,12">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="{l:T RestartAdmin}" Click="RestartAdmin_Click" Padding="12,6" Margin="12,0,0,0"/>
-                    <TextBlock Text="&#xE7EF;" Style="{StaticResource Icon}" Foreground="{StaticResource Warn}" Margin="0,0,10,0"/>
-                    <TextBlock Text="{l:T AdminHint}" TextWrapping="Wrap" Foreground="#FCD34D" VerticalAlignment="Center"/>
+                    <TextBlock Text="&#xE7EF;" Style="{StaticResource Icon}" Foreground="{DynamicResource Warn}" Margin="0,0,10,0"/>
+                    <TextBlock Text="{l:T AdminHint}" TextWrapping="Wrap" Foreground="{DynamicResource WarnText}" VerticalAlignment="Center"/>
                 </DockPanel>
             </Border>
         </StackPanel>
@@ -34,7 +34,7 @@
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="SummaryText" FontWeight="SemiBold" FontSize="14"/>
-                    <TextBlock x:Name="ResultText" Foreground="{StaticResource TextDim}" FontSize="12" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="ResultText" Foreground="{DynamicResource TextDim}" FontSize="12" TextWrapping="Wrap"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -58,13 +58,13 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Top" Margin="0,2,0,0" Click="Cat_Click"/>
-                                    <Border Grid.Column="1" Width="34" Height="34" CornerRadius="9" Background="{StaticResource Surface2}" Margin="4,0,12,0" VerticalAlignment="Top">
-                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="15" Foreground="{StaticResource Accent}" HorizontalAlignment="Center"/>
+                                    <Border Grid.Column="1" Width="34" Height="34" CornerRadius="9" Background="{DynamicResource Surface2}" Margin="4,0,12,0" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="15" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
                                     </Border>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
                                         <TextBlock Text="{Binding Description}" Style="{StaticResource Dim}" FontSize="12" Margin="0,3,0,0"/>
-                                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource Warn}" FontSize="11.5" Margin="0,4,0,0" TextWrapping="Wrap">
+                                        <TextBlock Text="{Binding Status}" Foreground="{DynamicResource Warn}" FontSize="11.5" Margin="0,4,0,0" TextWrapping="Wrap">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Style.Triggers>

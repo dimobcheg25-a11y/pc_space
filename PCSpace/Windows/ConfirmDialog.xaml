@@ -4,24 +4,24 @@
         xmlns:l="clr-namespace:PCSpace.Localization"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         SizeToContent="Height" Width="500" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{StaticResource Text}">
-    <Border Margin="16" Background="{StaticResource Surface}" BorderBrush="#343A47" BorderThickness="1" CornerRadius="14" Padding="24,22">
+        FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{DynamicResource Text}">
+    <Border Margin="16" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource PopupBorder}" BorderThickness="1" CornerRadius="14" Padding="24,22">
         <Border.Effect>
             <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.5"/>
         </Border.Effect>
         <StackPanel>
             <StackPanel Orientation="Horizontal">
-                <Border x:Name="IconBox" Width="36" Height="36" CornerRadius="18" Background="{StaticResource AccentSoft}">
+                <Border x:Name="IconBox" Width="36" Height="36" CornerRadius="18" Background="{DynamicResource AccentSoft}">
                     <TextBlock x:Name="IconText" Text="&#xE946;" Style="{StaticResource Icon}" FontSize="16"
-                               Foreground="{StaticResource Accent}" HorizontalAlignment="Center"/>
+                               Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
                 </Border>
                 <TextBlock x:Name="TitleText" Style="{StaticResource H2}" FontSize="16" Margin="14,0,0,0" VerticalAlignment="Center"
                            TextWrapping="Wrap" MaxWidth="380"/>
             </StackPanel>
-            <TextBlock x:Name="MessageText" Margin="0,16,0,0" TextWrapping="Wrap" Foreground="{StaticResource Text}" LineHeight="20"/>
-            <Border x:Name="DetailsBox" Margin="0,12,0,0" Background="{StaticResource Surface2}" CornerRadius="8" Padding="12,10">
+            <TextBlock x:Name="MessageText" Margin="0,16,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Text}" LineHeight="20"/>
+            <Border x:Name="DetailsBox" Margin="0,12,0,0" Background="{DynamicResource Surface2}" CornerRadius="8" Padding="12,10">
                 <TextBox x:Name="DetailsText" IsReadOnly="True" TextWrapping="Wrap" Background="Transparent" BorderThickness="0"
-                         Padding="0" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{StaticResource TextDim}">
+                         Padding="0" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="{DynamicResource TextDim}">
                     <TextBox.Template>
                         <ControlTemplate TargetType="TextBox">
                             <ScrollViewer x:Name="PART_ContentHost"/>
@@ -29,14 +29,14 @@
                     </TextBox.Template>
                 </TextBox>
             </Border>
-            <Border x:Name="WarnBox" Margin="0,12,0,0" Background="{StaticResource WarnSoft}" CornerRadius="8" Padding="12,10">
+            <Border x:Name="WarnBox" Margin="0,12,0,0" Background="{DynamicResource WarnSoft}" CornerRadius="8" Padding="12,10">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Foreground="{StaticResource Warn}" VerticalAlignment="Top" Margin="0,2,10,0"/>
-                    <TextBlock x:Name="WarnText" Grid.Column="1" TextWrapping="Wrap" Foreground="#FCD34D"/>
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Foreground="{DynamicResource Warn}" VerticalAlignment="Top" Margin="0,2,10,0"/>
+                    <TextBlock x:Name="WarnText" Grid.Column="1" TextWrapping="Wrap" Foreground="{DynamicResource WarnText}"/>
                 </Grid>
             </Border>
             <CheckBox x:Name="AckBox" Margin="0,14,0,0" Content="{l:T Acknowledge}" Checked="Ack_Changed" Unchecked="Ack_Changed"/>

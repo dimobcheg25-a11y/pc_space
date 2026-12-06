@@ -19,6 +19,7 @@ public sealed class AppSettings
     public bool WidgetEnabled { get; set; } = true;
     public double? WidgetLeft { get; set; }
     public double? WidgetTop { get; set; }
+    public string AppTheme { get; set; } = "system";       // system | graphite | midnight | black | light | sand | sky
     public string WidgetTheme { get; set; } = "dark";      // dark | light | glass
     public string WidgetLayer { get; set; } = "desktop";   // desktop | normal | top
     public double WidgetOpacity { get; set; } = 0.92;

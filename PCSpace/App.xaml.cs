@@ -59,6 +59,7 @@ public partial class App : Application
         if (scanPath != null) widgetOnly = false;
 
         AppSettings.Load();
+        ThemeManager.Apply(AppSettings.Current.AppTheme);
         string lang = AppSettings.Current.Language;
         if (lang != "uk" && lang != "en")
             lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "uk" or "ru" or "be" ? "uk" : "en";
