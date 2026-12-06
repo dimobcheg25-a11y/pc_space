@@ -22,7 +22,13 @@ public partial class WidgetWindow : Window
         InitializeComponent();
         _timer.Tick += (_, _) => Refresh();
         ThemeManager.Changed += Render;   // drive bars use the app accent
-        Closed += (_, _) => ThemeManager.Changed -= Render;
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        Closed += (_, _) =>
+        {
+            ThemeManager.Changed -= Render;
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        };
+        Loaded += (_, _) => ApplyColors();   // the size is known only now
         SourceInitialized += OnSourceInitialized;
         Loc.Instance.LanguageChanged += OnLanguageChanged;
         MouseRightButtonUp += (_, e) => { ShowMenu(); e.Handled = true; };
@@ -53,9 +59,26 @@ public partial class WidgetWindow : Window
         Width = Math.Clamp(St.WidgetWidth, 200, 600) + 24; // + shadow margin
         Header.Visibility = St.WidgetShowHeader ? Visibility.Visible : Visibility.Collapsed;
         List.ItemTemplate = (DataTemplate)Resources[St.WidgetCompact ? "CompactTpl" : "FullTpl"];
-        Card.Padding = St.WidgetCompact ? new Thickness(14, 10, 14, 10) : new Thickness(16, 12, 16, 10);
+        Body.Padding = St.WidgetCompact ? new Thickness(15, 11, 15, 11) : new Thickness(17, 13, 17, 11);
         Cursor = St.WidgetLocked ? Cursors.Arrow : Cursors.SizeAll;
 
+        ApplyColors();
+
+        _timer.Interval = TimeSpan.FromSeconds(Math.Clamp(St.WidgetRefreshSeconds, 5, 3600));
+        _timer.Start();
+        ApplyLayer();
+        Render();
+    }
+
+    /// <summary>True when the widget currently shows light text (dark background behind it).</summary>
+    private bool _lightText = true;
+
+    /// <summary>
+    /// Colors of the card. When the card is see-through, the wallpaper under it decides whether light or
+    /// dark text is readable, whatever the theme; a soft halo around text and bars adds contrast on busy pictures.
+    /// </summary>
+    private void ApplyColors()
+    {
         double a = Math.Clamp(St.WidgetOpacity, 0.3, 1);
         Color bg, border, text, dim, track;
         switch (St.WidgetTheme)
@@ -79,14 +102,50 @@ public partial class WidgetWindow : Window
         }
         Card.Background = new SolidColorBrush(Color.FromArgb((byte)(a * 255), bg.R, bg.G, bg.B));
         Card.BorderBrush = new SolidColorBrush(border);
+
+        bool themeLightText = St.WidgetTheme != "light";
+        bool lightText = themeLightText;
+        double see = 1 - a;
+        // the size is known only once the window is laid out; until then keep the theme colors
+        bool measured = IsLoaded && ActualWidth > 30 && ActualHeight > 30 && !double.IsNaN(Left) && !double.IsNaN(Top);
+        if (see >= 0.3 && measured && WallpaperProbe.Brightness(new Rect(Left + 12, Top + 12, ActualWidth - 24, ActualHeight - 24)) is { } wall)
+        {
+            // what the eye sees behind the text: the card color mixed with the wallpaper
+            double cardLum = Lum(bg);
+            double behind = a * cardLum + see * wall;
+            // white text with a dark halo reads well on dark and medium backgrounds (like desktop icon
+            // labels); dark text only when what's behind is clearly bright
+            lightText = behind < 0.62;
+        }
+        if (lightText != themeLightText)
+        {
+            if (lightText) { text = Colors.White; dim = Color.FromRgb(0xD5, 0xDA, 0xE3); track = Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF); }
+            else { text = Color.FromRgb(0x11, 0x18, 0x27); dim = Color.FromRgb(0x37, 0x41, 0x51); track = Color.FromArgb(0x30, 0, 0, 0); }
+        }
+        else if (see >= 0.3)
+        {
+            track = Color.FromArgb((byte)Math.Max((int)track.A, 0x40), track.R, track.G, track.B);
+            double k = Math.Min(0.6, see); // secondary text closer to the main color, so it doesn't fade out
+            dim = Color.FromRgb((byte)(dim.R + (text.R - dim.R) * k), (byte)(dim.G + (text.G - dim.G) * k), (byte)(dim.B + (text.B - dim.B) * k));
+        }
+
+        Halo.Color = lightText ? Colors.Black : Colors.White;
+        Halo.Opacity = Math.Clamp(see * 1.4, 0, lightText ? 0.9 : 0.6);
+        Halo.BlurRadius = 3 + 3 * see;
+
         Resources["WText"] = new SolidColorBrush(text);
         Resources["WDim"] = new SolidColorBrush(dim);
         Resources["WTrack"] = new SolidColorBrush(track);
+        if (lightText != _lightText) { _lightText = lightText; Render(); }
+    }
 
-        _timer.Interval = TimeSpan.FromSeconds(Math.Clamp(St.WidgetRefreshSeconds, 5, 3600));
-        _timer.Start();
-        ApplyLayer();
-        Render();
+    private static double Lum(Color c) => (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255;
+
+    // a new wallpaper (or a slideshow step) may need other text colors
+    private void OnUserPreferenceChanged(object? sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category is Microsoft.Win32.UserPreferenceCategory.Desktop or Microsoft.Win32.UserPreferenceCategory.General)
+            Dispatcher.BeginInvoke(ApplyColors);
     }
 
     private void ApplyLayer()
@@ -129,6 +188,7 @@ public partial class WidgetWindow : Window
         {
             _drives = await Task.Run(DriveService.GetDrives);
             Render();
+            if (IsLoaded) ApplyColors();   // cheap: the wallpaper is analysed again only when it changed
         }
         catch { }
     }
@@ -136,7 +196,7 @@ public partial class WidgetWindow : Window
     private void Render()
     {
         var visible = _drives.Where(d => !St.WidgetHiddenDrives.Contains(d.Letter, StringComparer.OrdinalIgnoreCase)).ToList();
-        List.ItemsSource = visible.Select(d => new DriveVM(d, St.WidgetTheme != "light")
+        List.ItemsSource = visible.Select(d => new DriveVM(d, _lightText)
         {
             ModelVisibility = St.WidgetShowModel && !string.IsNullOrEmpty(d.Model) ? Visibility.Visible : Visibility.Collapsed,
         }).ToList();
@@ -150,6 +210,7 @@ public partial class WidgetWindow : Window
     {
         if (e.ClickCount > 1 || St.WidgetLocked) return;
         try { DragMove(); } catch { return; }
+        ApplyColors();
         St.WidgetLeft = Left;
         St.WidgetTop = Top;
         AppSettings.Save();

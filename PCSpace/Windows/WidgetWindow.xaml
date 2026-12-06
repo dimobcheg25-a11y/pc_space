@@ -64,11 +64,17 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Grid Margin="12">
-        <Border x:Name="Card" CornerRadius="16" Padding="16,12,16,10" BorderThickness="1"
-                MouseLeftButtonDown="Card_MouseLeftButtonDown">
+    <Grid Margin="12" Background="Transparent" MouseLeftButtonDown="Card_MouseLeftButtonDown">
+        <!-- Card background: its own element, so the drop shadow follows the card and not every letter -->
+        <Border x:Name="Card" CornerRadius="16" BorderThickness="1">
             <Border.Effect>
                 <DropShadowEffect x:Name="Shadow" BlurRadius="18" ShadowDepth="2" Opacity="0.35"/>
+            </Border.Effect>
+        </Border>
+        <!-- Content: a soft halo in the background color keeps the text readable when the card is see-through -->
+        <Border x:Name="Body" Padding="17,13,17,11">
+            <Border.Effect>
+                <DropShadowEffect x:Name="Halo" ShadowDepth="0" BlurRadius="6" Opacity="0" RenderingBias="Quality"/>
             </Border.Effect>
             <StackPanel>
                 <DockPanel x:Name="Header" Margin="0,0,0,4">
