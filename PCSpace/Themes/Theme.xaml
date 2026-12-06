@@ -371,8 +371,12 @@
                     <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
                         <Grid Margin="{TemplateBinding Padding}">
-                            <TextBlock x:Name="Ph" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                       Foreground="{DynamicResource TextFaint}" Visibility="Collapsed" Margin="2,0,0,0"/>
+                            <!-- The text host applies Padding once more inside, so the hint gets it too:
+                                 that way the hint starts exactly where the caret and the typed text do -->
+                            <Border x:Name="Ph" Padding="{TemplateBinding Padding}" Visibility="Collapsed" IsHitTestVisible="False">
+                                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Foreground="{DynamicResource TextFaint}" Margin="2,0,0,0" TextTrimming="CharacterEllipsis"/>
+                            </Border>
                             <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
                         </Grid>
                     </Border>
