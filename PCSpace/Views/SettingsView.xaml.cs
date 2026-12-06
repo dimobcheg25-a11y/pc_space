@@ -123,7 +123,7 @@ public partial class SettingsView : UserControl
             rb.Content = h >= 48 ? Loc.F("Days", h / 24) : Loc.F("Hours", h);
             rb.IsChecked = St.CleanMinAgeHours == h;
         }
-        Excluded.Text = string.Join(Environment.NewLine, St.ExcludedPaths);
+        ShowExcluded();
         UpdAuto.IsChecked = St.AutoUpdate;
         OnUpdateState();
         SavedText.Text = "";
@@ -278,23 +278,34 @@ public partial class SettingsView : UserControl
         if (App.Instance.AvailableUpdate is { PageUrl.Length: > 0 } u) FileActions.OpenUri(u.PageUrl);
     }
 
-    private void SaveExcluded_Click(object sender, RoutedEventArgs e)
+    // ---------- Skipped folders ----------
+    private void ShowExcluded()
     {
-        St.ExcludedPaths = Excluded.Text
-            .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(Scanner.Normalize)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        ExcludedList.ItemsSource = St.ExcludedPaths.ToList();
+        ExcludedEmpty.Visibility = St.ExcludedPaths.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SaveExcluded(string message)
+    {
+        St.ExcludedPaths = St.ExcludedPaths.Select(Scanner.Normalize)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         AppSettings.Save();
-        Excluded.Text = string.Join(Environment.NewLine, St.ExcludedPaths);
-        SavedText.Text = Loc.T("Saved");
+        ShowExcluded();
+        SavedText.Text = message;
     }
 
     private void AddExcluded_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = Loc.T("ChooseFolder") };
+        var dlg = new OpenFolderDialog { Title = Loc.T("ChooseFolder"), Multiselect = true };
         if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
-        Excluded.Text = (Excluded.Text.TrimEnd() + Environment.NewLine + dlg.FolderName).Trim();
-        SaveExcluded_Click(sender, e);
+        St.ExcludedPaths.AddRange(dlg.FolderNames);
+        SaveExcluded(Loc.T("ExcludedSaved"));
+    }
+
+    private void RemoveExcluded_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string path }) return;
+        St.ExcludedPaths.RemoveAll(p => p.Equals(path, StringComparison.OrdinalIgnoreCase));
+        SaveExcluded(Loc.T("ExcludedSaved"));
     }
 }

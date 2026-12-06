@@ -155,24 +155,71 @@
                 </StackPanel>
             </Border>
 
-            <!-- Scanning -->
+            <!-- Explorer menu -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <DockPanel>
+                    <CheckBox x:Name="ShellMenu" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="ShellMenu_Click" VerticalAlignment="Top" Margin="16,2,0,0"/>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource Accent}" Margin="0,0,10,0"/>
+                            <TextBlock Text="{l:T ShellMenu}" Style="{StaticResource H2}"/>
+                        </StackPanel>
+                        <TextBlock Text="{l:T ShellMenuDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,8,0,0" LineHeight="18"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Skipped folders -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Text="{l:T ScanSettings}" Style="{StaticResource H2}"/>
-                    <DockPanel Style="{StaticResource Row}">
-                        <CheckBox x:Name="ShellMenu" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="ShellMenu_Click"/>
-                        <TextBlock Text="{l:T ShellMenu}" Style="{StaticResource RowLabel}"/>
-                    </DockPanel>
-                    <TextBlock Text="{l:T ExcludedDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,8,0,10"/>
-                    <TextBox x:Name="Excluded" AcceptsReturn="True" Height="96" VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"
-                             FontFamily="Cascadia Mono, Consolas" FontSize="12" Tag="D:\Games\SteamLibrary"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                        <Button Content="{l:T Save}" Click="SaveExcluded_Click"/>
-                        <Button Content="{l:T AddFolder}" Click="AddExcluded_Click" Margin="8,0,0,0"/>
-                        <TextBlock x:Name="SavedText" Foreground="{DynamicResource Teal}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8D8;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource Accent}" Margin="0,0,10,0"/>
+                        <TextBlock Text="{l:T ExcludedTitle}" Style="{StaticResource H2}"/>
                     </StackPanel>
-                    <DockPanel Style="{StaticResource Row}" Margin="0,18,0,0">
-                        <Border DockPanel.Dock="Right" Style="{StaticResource SegBox}">
+                    <TextBlock Text="{l:T ExcludedDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,8,0,12" LineHeight="18"/>
+                    <Border Background="{DynamicResource Surface2}" CornerRadius="8" Padding="4">
+                        <StackPanel>
+                            <TextBlock x:Name="ExcludedEmpty" Text="{l:T ExcludedEmpty}" Foreground="{DynamicResource TextFaint}" FontSize="12" Margin="10,9"/>
+                            <ItemsControl x:Name="ExcludedList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="6,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" Foreground="{DynamicResource Warn}" Margin="4,0,10,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/>
+                                            <Button Grid.Column="2" Style="{StaticResource IconBtn}" Content="&#xE711;" FontSize="11" Width="28" Height="28"
+                                                    Tag="{Binding}" Click="RemoveExcluded_Click" ToolTip="{l:T ExcludedRemove}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Click="AddExcluded_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0"/>
+                                <TextBlock Text="{l:T AddFolder}"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock x:Name="SavedText" Foreground="{DynamicResource Teal}" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Cleanup -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource Accent}" Margin="0,0,10,0"/>
+                        <TextBlock Text="{l:T CleanSettings}" Style="{StaticResource H2}"/>
+                    </StackPanel>
+                    <DockPanel Style="{StaticResource Row}" Margin="0,10,0,0">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource SegBox}" VerticalAlignment="Top" Margin="16,0,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <RadioButton x:Name="A2" GroupName="age" Style="{StaticResource Seg}" Tag="2" Checked="Age_Checked"/>
                                 <RadioButton x:Name="A24" GroupName="age" Style="{StaticResource Seg}" Tag="24" Checked="Age_Checked"/>
@@ -180,7 +227,10 @@
                                 <RadioButton x:Name="A168" GroupName="age" Style="{StaticResource Seg}" Tag="168" Checked="Age_Checked"/>
                             </StackPanel>
                         </Border>
-                        <TextBlock Text="{l:T CleanAgeSetting}" Style="{StaticResource RowLabel}"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T CleanAgeSetting}" Style="{StaticResource RowLabel}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{l:T CleanAgeDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,4,0,0" LineHeight="18"/>
+                        </StackPanel>
                     </DockPanel>
                 </StackPanel>
             </Border>
