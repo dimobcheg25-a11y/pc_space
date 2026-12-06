@@ -14,7 +14,7 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- GitHub repository ("owner/repo") whose Releases are used for updates -->
-    <UpdateRepo>OWNER/PCSpace</UpdateRepo>
+    <UpdateRepo>dimobcheg25-a11y/pc_space</UpdateRepo>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
