@@ -28,13 +28,40 @@
 - Програми й скрипти з PC Space не запускаються, їх можна лише показати в Провіднику.
 - Права адміністратора програма сама не запитує (лише кнопка «Перезапустити як адміністратор»).
 
+## Як поділитися з друзями
+
+Друзям потрібен лише один файл — `PCSpace.exe` зі сторінки **Releases** на GitHub (або з папки `Release`).
+Він самодостатній: .NET встановлювати не треба, інсталятора немає. Покласти в будь-яку папку (краще не в `Program Files`,
+щоб працювало автооновлення) і запустити. Windows SmartScreen може попередити про невідомого видавця: «Докладніше» → «Усе одно запустити».
+
+Папка `PCSpace` — це вихідний код, `README.md` — опис. Друзям вони не потрібні.
+
+## Оновлення
+
+У налаштуваннях є перемикач **«Оновлювати автоматично»** і кнопка **«Перевірити оновлення»**.
+Програма перевіряє останній реліз на GitHub (через 15 с після запуску і далі кожні 6 год).
+Якщо відкрите головне вікно — з'являється кнопка «Оновити до vX.Y.Z»; якщо працює лише віджет — оновлення ставиться тихо.
+Приймається лише файл `PCSpace.exe` із релізів цього репозиторію; розмір і SHA-256 перевіряються перед заміною.
+
+### Як випустити нову версію
+
+1. Один раз: у `PCSpace/PCSpace.csproj` вказати свій репозиторій у `<UpdateRepo>власник/назва</UpdateRepo>`.
+2. Закомітити зміни, потім:
+
+```powershell
+.elease.ps1 1.1.0
+```
+
+Скрипт змінить версію, створить тег `v1.1.0` і запушить. GitHub Actions (`.github/workflows/release.yml`) збере `PCSpace.exe`
+і створить реліз. Усі встановлені копії підхоплять його самі.
+
 ## Збирання
 
 Потрібен .NET 10 SDK.
 
 ```powershell
 dotnet build PCSpace\PCSpace.csproj -c Release
-dotnet publish PCSpace\PCSpace.csproj -c Release -o Release
+dotnet publish PCSpace\PCSpace.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o Release
 ```
 
 Налаштування зберігаються в `%APPDATA%\PCSpace\settings.json`.
