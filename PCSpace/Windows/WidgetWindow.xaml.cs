@@ -28,7 +28,11 @@ public partial class WidgetWindow : Window
             ThemeManager.Changed -= Render;
             Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         };
-        Loaded += (_, _) => ApplyColors();   // the size is known only now
+        Loaded += (_, _) => { ApplyColors(); ProbeBehind(); };   // the size is known only now
+        // what's behind changes when windows move or the user switches apps: look again now and then
+        _probeTimer.Tick += (_, _) => ProbeBehind();
+        _probeTimer.Start();
+        Closed += (_, _) => _probeTimer.Stop();
         SourceInitialized += OnSourceInitialized;
         Loc.Instance.LanguageChanged += OnLanguageChanged;
         MouseRightButtonUp += (_, e) => { ShowMenu(); e.Handled = true; };
@@ -108,14 +112,20 @@ public partial class WidgetWindow : Window
         double see = 1 - a;
         // the size is known only once the window is laid out; until then keep the theme colors
         bool measured = IsLoaded && ActualWidth > 30 && ActualHeight > 30 && !double.IsNaN(Left) && !double.IsNaN(Top);
-        if (see >= 0.3 && measured && WallpaperProbe.Brightness(new Rect(Left + 12, Top + 12, ActualWidth - 24, ActualHeight - 24)) is { } wall)
+        // what is really on the screen behind the card (windows, wallpaper, any monitor); the wallpaper file is
+        // only a fallback for systems where the widget can't leave itself out of a screen capture
+        double? wall = _screenLum;
+        if (wall == null && see >= 0.3 && measured)
+            wall = WallpaperProbe.Brightness(new Rect(Left + 12, Top + 12, ActualWidth - 24, ActualHeight - 24));
+        if (see >= 0.3 && measured && wall is { } w)
         {
             // what the eye sees behind the text: the card color mixed with the wallpaper
             double cardLum = Lum(bg);
-            double behind = a * cardLum + see * wall;
+            double behind = a * cardLum + see * w;
             // white text with a dark halo reads well on dark and medium backgrounds (like desktop icon
-            // labels); dark text only when what's behind is clearly bright
-            lightText = behind < 0.62;
+            // labels); dark text only when what's behind is clearly bright. A small band around the
+            // threshold keeps the colors from flipping back and forth on a borderline background.
+            lightText = _lightText ? behind < 0.65 : behind < 0.59;
         }
         if (lightText != themeLightText)
         {
@@ -139,13 +149,37 @@ public partial class WidgetWindow : Window
         if (lightText != _lightText) { _lightText = lightText; Render(); }
     }
 
+    private readonly DispatcherTimer _probeTimer = new() { Interval = TimeSpan.FromSeconds(4) };
+    private double? _screenLum;
+    private bool _probing;
+
+    /// <summary>Measures the real screen behind the card and updates the text colors if needed.</summary>
+    private async void ProbeBehind()
+    {
+        if (_probing || _hwnd == IntPtr.Zero || !IsLoaded || !IsVisible || WindowState == WindowState.Minimized) return;
+        if (1 - Math.Clamp(St.WidgetOpacity, 0.3, 1) * (St.WidgetTheme == "glass" ? 0.55 : 1) < 0.3) return; // opaque enough: not needed
+        _probing = true;
+        try
+        {
+            int inset = (int)Math.Ceiling(14 * VisualTreeHelper.GetDpi(this).DpiScaleX); // skip the shadow margin
+            var lum = await ScreenProbe.BrightnessBehindAsync(_hwnd, inset);
+            if (lum is { } v && (_screenLum is not { } old || Math.Abs(old - v) > 0.01))
+            {
+                _screenLum = v;
+                ApplyColors();
+            }
+        }
+        catch { }
+        finally { _probing = false; }
+    }
+
     private static double Lum(Color c) => (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255;
 
     // a new wallpaper (or a slideshow step) may need other text colors
     private void OnUserPreferenceChanged(object? sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
     {
         if (e.Category is Microsoft.Win32.UserPreferenceCategory.Desktop or Microsoft.Win32.UserPreferenceCategory.General)
-            Dispatcher.BeginInvoke(ApplyColors);
+            Dispatcher.BeginInvoke(() => { ApplyColors(); ProbeBehind(); });
     }
 
     private void ApplyLayer()
@@ -188,7 +222,7 @@ public partial class WidgetWindow : Window
         {
             _drives = await Task.Run(DriveService.GetDrives);
             Render();
-            if (IsLoaded) ApplyColors();   // cheap: the wallpaper is analysed again only when it changed
+            if (IsLoaded) ApplyColors();
         }
         catch { }
     }
@@ -211,6 +245,7 @@ public partial class WidgetWindow : Window
         if (e.ClickCount > 1 || St.WidgetLocked) return;
         try { DragMove(); } catch { return; }
         ApplyColors();
+        ProbeBehind();
         St.WidgetLeft = Left;
         St.WidgetTop = Top;
         AppSettings.Save();
