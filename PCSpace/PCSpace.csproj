@@ -15,9 +15,12 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- GitHub repository ("owner/repo") whose Releases are used for updates -->
     <UpdateRepo>dimobcheg25-a11y/pc_space</UpdateRepo>
+    <!-- Google Form for in-app feedback: "FORM_ID|kind=entry.N|message=entry.N|contact=entry.N|system=entry.N" (empty = off) -->
+    <FeedbackForm></FeedbackForm>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
+    <AssemblyMetadata Include="FeedbackForm" Value="$(FeedbackForm)" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\app.ico" />

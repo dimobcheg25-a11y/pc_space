@@ -5,25 +5,28 @@ using PCSpace.Localization;
 
 namespace PCSpace.Windows;
 
-/// <summary>
-/// Collects a bug report or an idea and opens a pre-filled GitHub issue in the browser.
-/// Nothing is sent by the app itself; the user reviews and submits the issue on GitHub.
-/// </summary>
+/// <summary>Feedback form: the message is sent straight from the app (see <see cref="Feedback"/>).</summary>
 public partial class FeedbackDialog : Window
 {
+    private bool _sending;
+
     private FeedbackDialog()
     {
         InitializeComponent();
-        MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed && e.OriginalSource is not System.Windows.Controls.TextBox) try { DragMove(); } catch { } };
+        MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ButtonState == MouseButtonState.Pressed && e.OriginalSource is not System.Windows.Controls.TextBox)
+                try { DragMove(); } catch { }
+        };
         SysInfoText.Text = SystemInfo;
-        Loaded += (_, _) => TitleBox.Focus();
+        Loaded += (_, _) => BodyBox.Focus();
     }
 
     public static void Show(Window? owner)
     {
-        if (Updater.Repo == null)
+        if (!Feedback.IsConfigured)
         {
-            ConfirmDialog.Info(owner, Loc.T("FeedbackTitle"), Loc.T("UpdateNotConfigured"), DialogKind.Warning);
+            ConfirmDialog.Info(owner, Loc.T("FeedbackTitle"), Loc.T("FeedbackNotConfigured"), DialogKind.Warning);
             return;
         }
         var d = new FeedbackDialog();
@@ -37,30 +40,46 @@ public partial class FeedbackDialog : Window
         $"PC Space {Updater.Current.ToString(3)} · Windows {Environment.OSVersion.Version} · {(Environment.Is64BitOperatingSystem ? "x64" : "x86")} · {Loc.Instance.Lang}";
 
     private void Input_Changed(object sender, System.Windows.Controls.TextChangedEventArgs e) =>
-        SendBtn.IsEnabled = TitleBox.Text.Trim().Length >= 3;
+        SendBtn.IsEnabled = !_sending && BodyBox.Text.Trim().Length >= 5;
 
-    private void Send_Click(object sender, RoutedEventArgs e)
+    private async void Send_Click(object sender, RoutedEventArgs e)
     {
-        string label = KindBug.IsChecked == true ? "bug" : KindIdea.IsChecked == true ? "enhancement" : "";
-        string body = BodyBox.Text.Trim();
-        if (SysInfoBox.IsChecked == true) body += (body.Length > 0 ? "\n\n---\n" : "") + SystemInfo;
-
-        // Labels from a link only apply for repo collaborators, so the kind also goes into the title
-        string prefix = label == "bug" ? "[Bug] " : label == "enhancement" ? "[Idea] " : "";
-        string url = $"https://github.com/{Updater.Repo}/issues/new?title={Uri.EscapeDataString(prefix + TitleBox.Text.Trim())}"
-                     + (label.Length > 0 ? "&labels=" + label : "");
-        // Browsers and GitHub cut very long links: keep the body within a safe length
-        string encoded = Uri.EscapeDataString(body);
-        while (encoded.Length > 6000 && body.Length > 100)
+        if (_sending) return;
+        if (Feedback.CooldownLeft > 0)
         {
-            body = body[..(body.Length * 4 / 5)] + "…";
-            encoded = Uri.EscapeDataString(body);
+            ShowError(Loc.F("FeedbackWait", Feedback.CooldownLeft));
+            return;
         }
-        url += "&body=" + encoded;
-        FileActions.OpenUri(url);
-        DialogResult = true;
+        string kind = KindBug.IsChecked == true ? "Bug" : KindIdea.IsChecked == true ? "Idea" : "Other";
+        _sending = true;
+        SendBtn.IsEnabled = false;
+        SendBtn.Content = Loc.T("FeedbackSending");
+        ErrorText.Visibility = Visibility.Collapsed;
+        try
+        {
+            await Feedback.SendAsync(kind, BodyBox.Text.Trim(), ContactBox.Text.Trim(),
+                SysInfoBox.IsChecked == true ? SystemInfo : "");
+            FormPanel.Visibility = Visibility.Collapsed;
+            DonePanel.Visibility = Visibility.Visible;
+        }
+        catch
+        {
+            // keep the text so nothing is lost; the user can try again
+            ShowError(Loc.T("FeedbackFailed"));
+        }
+        finally
+        {
+            _sending = false;
+            SendBtn.Content = Loc.T("FeedbackSend");
+            SendBtn.IsEnabled = BodyBox.Text.Trim().Length >= 5;
+        }
     }
 
-    private void ViewAll_Click(object sender, RoutedEventArgs e) => FileActions.OpenUri($"https://github.com/{Updater.Repo}/issues");
-    private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+    private void ShowError(string text)
+    {
+        ErrorText.Text = text;
+        ErrorText.Visibility = Visibility.Visible;
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e) => Close();
 }
