@@ -16,7 +16,7 @@
     <!-- GitHub repository ("owner/repo") whose Releases are used for updates -->
     <UpdateRepo>dimobcheg25-a11y/pc_space</UpdateRepo>
     <!-- Google Form for in-app feedback: "FORM_ID|kind=entry.N|message=entry.N|contact=entry.N|system=entry.N" (empty = off) -->
-    <FeedbackForm></FeedbackForm>
+    <FeedbackForm>1FAIpQLSer_Fw5PP8wLP7VlMQ5fFdeYaLKLVU9_NeNAu0FsRy8zwtkTw|kind=entry.355308690|message=entry.520527367|contact=entry.1111429568|system=entry.30561580</FeedbackForm>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="UpdateRepo" Value="$(UpdateRepo)" />
