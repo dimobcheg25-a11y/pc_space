@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using PCSpace.Controls;
 using PCSpace.Core;
+using PCSpace.Localization;
 
 namespace PCSpace.Views;
 
@@ -17,8 +18,9 @@ public partial class OverviewView : UserControl
         Chart.SegmentClicked += n =>
         {
             if (n.IsDir && n.Children is { Length: > 0 }) AppState.I.Navigate(n);
-            else Select(n);
+            else ShowInFolder(n);
         };
+        Chart.HoverChanged += ShowHoverPath;
         Chart.CenterClicked += () => AppState.I.Up();
         Chart.SegmentRightClicked += (n, _) =>
         {
@@ -37,17 +39,20 @@ public partial class OverviewView : UserControl
         bool animate = cur != _shown;
         _shown = cur;
         Chart.SetNode(cur, animate);
+        ShowHoverPath(null);
         if (cur == null)
         {
             Items.ItemsSource = null;
             return;
         }
 
-        CurName.Text = cur.Parent == null ? cur.Name.TrimEnd('\\') : cur.Name;
+        CurName.Text = cur.Title;
         CurPath.Text = cur.FullPath;
         StatSize.Text = Fmt.Size(cur.Size);
         StatFiles.Text = Fmt.Count(cur.Files);
         StatDirs.Text = Fmt.Count(cur.Dirs);
+
+        ShowBiggest(cur);
 
         var children = cur.Children ?? Array.Empty<FsNode>();
         var list = new List<NodeVM>(children.Length);
@@ -61,6 +66,7 @@ public partial class OverviewView : UserControl
             list.Add(new NodeVM(c, cur.Size, color));
         }
         Items.ItemsSource = list;
+        if (animate && list.Count > 0) Items.ScrollIntoView(list[0]);
 
         var drive = AppState.I.RootDrive;
         if (drive != null && cur == AppState.I.Root)
@@ -77,6 +83,47 @@ public partial class OverviewView : UserControl
             OvercountNote.Visibility = cur.Size > drive.Used * 1.02 ? Visibility.Visible : Visibility.Collapsed;
         }
         else DiskBox.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>Shows where the hovered segment is, relative to the current folder, in place of the hint.</summary>
+    private void ShowHoverPath(FsNode? n)
+    {
+        var parts = new List<string>();
+        for (var p = n; p != null && p != _shown; p = p.Parent) parts.Insert(0, p.Name);
+        HoverPath.Text = string.Join("  ›  ", parts);
+        Hint.Visibility = parts.Count > 0 ? Visibility.Hidden : Visibility.Visible;
+    }
+
+    private void OpenArrow_Click(object sender, MouseButtonEventArgs e)
+    {
+        // Handled for every click, so a double click does not also open a row of the next folder
+        e.Handled = true;
+        if (e.ClickCount == 1 && sender is FrameworkElement { DataContext: NodeVM vm }) AppState.I.Navigate(vm.Node);
+    }
+
+    private FsNode? _biggest;
+
+    /// <summary>When one item deep inside takes most of the folder, names it: the rings alone do not say what it is.</summary>
+    private void ShowBiggest(FsNode cur)
+    {
+        var n = cur;
+        while (n.Children is { Length: > 0 } ch && ch[0].Size > 0 && ch[0].Size >= cur.Size * 0.8) n = ch[0];
+        _biggest = n != cur && n.Parent != cur ? n : null; // a direct child is already the first row of the list
+        BiggestBtn.Visibility = _biggest != null ? Visibility.Visible : Visibility.Collapsed;
+        if (_biggest == null) return;
+        BiggestName.Text = n.Name;
+        BiggestSize.Text = Loc.F("BiggestSize", Fmt.Size(n.Size), Fmt.Percent((double)n.Size / cur.Size), cur.Title);
+        BiggestBtn.ToolTip = n.FullPath;
+        System.Windows.Automation.AutomationProperties.SetName(BiggestBtn, Loc.T("BiggestHere") + " " + n.Name);
+    }
+
+    private void Biggest_Click(object sender, RoutedEventArgs e) { if (_biggest != null) ShowInFolder(_biggest); }
+
+    /// <summary>Opens the folder an item is in and selects the item there.</summary>
+    private void ShowInFolder(FsNode n)
+    {
+        if (n.Parent != null && n.Parent != AppState.I.Current) AppState.I.Navigate(n.Parent);
+        Select(n);
     }
 
     private void Select(FsNode n)

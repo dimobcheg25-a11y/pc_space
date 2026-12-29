@@ -63,7 +63,7 @@ public static class FileActions
         }
 
         string details = path + "\n" + Fmt.Size(node.Size) +
-                         (node.IsDir ? " · " + Loc.F("FilesCount", Fmt.Count(node.Files)) : "");
+                         (node.IsDir ? ", " + Loc.F("FilesCount", Fmt.Count(node.Files)) : "");
         bool ok = ConfirmDialog.Ask(owner,
             Loc.T("DelTitle"),
             Loc.F("DelMessage", node.Name),

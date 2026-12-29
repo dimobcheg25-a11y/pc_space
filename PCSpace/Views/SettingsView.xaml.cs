@@ -228,7 +228,7 @@ public partial class SettingsView : UserControl
     public void OnUpdateState()
     {
         UpdVersion.Text = Loc.F("UpdateCurrent", Updater.Current.ToString(3)) +
-                          (St.LastUpdateCheck is { } t ? " · " + Loc.F("UpdateLastCheck", t.ToString("g", Loc.Culture)) : "");
+                          (St.LastUpdateCheck is { } t ? ". " + Loc.F("UpdateLastCheck", t.ToString("g", Loc.Culture)) : "");
         var u = App.Instance.AvailableUpdate;
         bool configured = Updater.Repo != null;
         UpdAuto.IsEnabled = UpdCheckBtn.IsEnabled = configured && !App.Instance.IsInstallingUpdate;

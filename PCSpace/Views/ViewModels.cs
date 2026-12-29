@@ -110,6 +110,7 @@ public sealed class NodeVM
         Node.Excluded ? Loc.T("NoteExcluded") :
         Node.AccessDenied ? Loc.T("NoteDenied") :
         Node.IsCloud ? Loc.T("NoteCloud") : "";
+    public Visibility OpenArrowVisibility => Node.IsDir && Node.Children is { Length: > 0 } ? Visibility.Visible : Visibility.Hidden;
     public Visibility NoteVisibility => Note.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 }
 

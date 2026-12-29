@@ -30,10 +30,10 @@
                 <TextBlock Text="{l:T ModifiedFilter}" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <Border Style="{StaticResource SegBox}">
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton GroupName="age" Style="{StaticResource Seg}" Content="{l:T AgeAny}" Tag="0" IsChecked="True" Checked="Age_Checked"/>
-                        <RadioButton GroupName="age" Style="{StaticResource Seg}" Content="{l:T Age6m}" Tag="6" Checked="Age_Checked"/>
-                        <RadioButton GroupName="age" Style="{StaticResource Seg}" Content="{l:T Age1y}" Tag="12" Checked="Age_Checked"/>
-                        <RadioButton GroupName="age" Style="{StaticResource Seg}" Content="{l:T Age2y}" Tag="24" Checked="Age_Checked"/>
+                        <RadioButton GroupName="fileage" Style="{StaticResource Seg}" Content="{l:T AgeAny}" Tag="0" IsChecked="True" Checked="Age_Checked"/>
+                        <RadioButton GroupName="fileage" Style="{StaticResource Seg}" Content="{l:T Age6m}" Tag="6" Checked="Age_Checked"/>
+                        <RadioButton GroupName="fileage" Style="{StaticResource Seg}" Content="{l:T Age1y}" Tag="12" Checked="Age_Checked"/>
+                        <RadioButton GroupName="fileage" Style="{StaticResource Seg}" Content="{l:T Age2y}" Tag="24" Checked="Age_Checked"/>
                     </StackPanel>
                 </Border>
                 <TextBlock x:Name="TotalText" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" Margin="16,0,0,0"/>

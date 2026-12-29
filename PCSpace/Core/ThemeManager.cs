@@ -22,18 +22,18 @@ public static class ThemeManager
     {
         // dark
         new("graphite", true, C("#0E1014"), C("#151820"), C("#1C2029"), C("#262B36"), C("#262B35"),
-            C("#E9ECF2"), C("#98A2B3"), C("#667085"), C("#8B5CF6"), C("#9D78F8")),
+            C("#E9ECF2"), C("#98A2B3"), C("#7E8799"), C("#8B5CF6"), C("#9D78F8")),
         new("midnight", true, C("#0A0F1C"), C("#10172A"), C("#172036"), C("#1F2A44"), C("#1E2840"),
-            C("#E6ECF7"), C("#93A1BC"), C("#5F6E8A"), C("#3B82F6"), C("#60A5FA")),
+            C("#E6ECF7"), C("#93A1BC"), C("#7B88A0"), C("#3B82F6"), C("#60A5FA")),
         new("black", true, C("#000000"), C("#0B0B0C"), C("#141416"), C("#1E1E21"), C("#1C1C1F"),
-            C("#EDEDEF"), C("#9A9AA2"), C("#66666E"), C("#14B8A6"), C("#2DD4BF")),
+            C("#EDEDEF"), C("#9A9AA2"), C("#7D7D84"), C("#14B8A6"), C("#2DD4BF")),
         // light
         new("light", false, C("#F3F4F7"), C("#FFFFFF"), C("#F1F2F5"), C("#E6E8EE"), C("#E2E5EB"),
-            C("#161A22"), C("#5B6474"), C("#8A93A3"), C("#7C3AED"), C("#8B5CF6")),
+            C("#161A22"), C("#5B6474"), C("#686F7D"), C("#7C3AED"), C("#8B5CF6")),
         new("sand", false, C("#F4EFE6"), C("#FFFCF6"), C("#F3EDE2"), C("#E8E0D2"), C("#E4DCCD"),
-            C("#2A241D"), C("#6E6457"), C("#9C9285"), C("#C2410C"), C("#EA580C")),
+            C("#2A241D"), C("#6E6457"), C("#736A60"), C("#C2410C"), C("#EA580C")),
         new("sky", false, C("#EDF3F9"), C("#FFFFFF"), C("#EEF3F8"), C("#E0E8F1"), C("#DAE3ED"),
-            C("#0F1B2D"), C("#4F6078"), C("#8394AA"), C("#0284C7"), C("#0EA5E9")),
+            C("#0F1B2D"), C("#4F6078"), C("#617085"), C("#0284C7"), C("#0EA5E9")),
     };
 
     public static AppPalette Current { get; private set; } = Palettes[0];
@@ -94,6 +94,7 @@ public static class ThemeManager
             ["Bg"] = p.Bg, ["Surface"] = p.Surface, ["Surface2"] = p.Surface2, ["Surface3"] = p.Surface3,
             ["BorderBrush"] = p.Border, ["Text"] = p.Text, ["TextDim"] = p.TextDim, ["TextFaint"] = p.TextFaint,
             ["Accent"] = p.Accent, ["AccentHover"] = p.AccentHover, ["AccentSoft"] = Alpha(p.Accent, d ? (byte)0x26 : (byte)0x1F),
+            ["OnAccent"] = p.Id == "black" ? p.Bg : Colors.White, // white is unreadable on the teal accent
             ["Teal"] = d ? C("#2DD4BF") : C("#0D9488"),
             ["Warn"] = warn, ["WarnSoft"] = Alpha(warn, d ? (byte)0x1F : (byte)0x1A), ["WarnText"] = d ? C("#FCD34D") : C("#92400E"),
             ["Danger"] = danger, ["DangerSoft"] = Alpha(danger, d ? (byte)0x1F : (byte)0x14), ["DangerStrong"] = d ? C("#E11D48") : C("#BE123C"),

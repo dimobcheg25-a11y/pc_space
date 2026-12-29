@@ -7,7 +7,7 @@
             <TextBlock Text="{l:T SearchTitle}" Style="{StaticResource H1}"/>
             <TextBlock x:Name="ScopeText" Style="{StaticResource Dim}" Margin="0,4,0,14"/>
             <Grid>
-                <TextBox x:Name="Query" Tag="{l:T SearchPlaceholder}" TextChanged="Query_TextChanged" Padding="38,10,10,10" FontSize="14"/>
+                <TextBox x:Name="Query" Tag="{l:T SearchPlaceholder}" TextChanged="Query_TextChanged" Padding="19,5,5,5" AutomationProperties.Name="{l:T SearchTitle}" FontSize="14"/>
                 <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Foreground="{DynamicResource TextFaint}" Margin="14,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"/>
             </Grid>
             <WrapPanel Margin="0,12,0,0">

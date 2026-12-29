@@ -171,11 +171,11 @@
                 <!-- Caption -->
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Top">
-                        <Button Style="{StaticResource CaptionBtn}" Content="&#xE921;" Click="Min_Click"/>
-                        <Button x:Name="MaxBtn" Style="{StaticResource CaptionBtn}" Content="&#xE922;" Click="Max_Click"/>
-                        <Button Style="{StaticResource CloseBtn}" Content="&#xE8BB;" Click="Close_Click"/>
+                        <Button Style="{StaticResource CaptionBtn}" Content="&#xE921;" ToolTip="{l:T WinMinimize}" Click="Min_Click"/>
+                        <Button x:Name="MaxBtn" Style="{StaticResource CaptionBtn}" Content="&#xE922;" ToolTip="{l:T WinMaximize}" Click="Max_Click"/>
+                        <Button Style="{StaticResource CloseBtn}" Content="&#xE8BB;" ToolTip="{l:T WinClose}" Click="Close_Click"/>
                     </StackPanel>
-                    <TextBlock x:Name="CaptionText" Margin="20,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFaint}" FontSize="12"/>
+                    <Border/>
                 </DockPanel>
 
                 <!-- Toolbar: breadcrumbs + actions -->
@@ -244,7 +244,7 @@
                                     </Path.RenderTransform>
                                 </Path>
                             </Grid>
-                            <TextBlock x:Name="ScanTitle" Style="{StaticResource H2}" FontSize="18" HorizontalAlignment="Center" Margin="0,20,0,4"/>
+                            <TextBlock x:Name="ScanTitle" Style="{StaticResource H2}" FontSize="18" HorizontalAlignment="Center" Margin="0,20,0,4" TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="ScanPath" Foreground="{DynamicResource TextFaint}" FontSize="12" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520"/>
                             <!-- Progress estimate -->
                             <StackPanel x:Name="EstimateBox" Margin="0,22,0,0">

@@ -235,7 +235,7 @@ public sealed class Sunburst : FrameworkElement
         {
             _hover = s;
             _hoverCenter = center;
-            Cursor = (s?.Node != null || (center && _node?.Parent != null)) ? Cursors.Hand : Cursors.Arrow;
+            Cursor = (s?.Node != null || (s != null && s.Parent != _node) || (center && _node?.Parent != null)) ? Cursors.Hand : Cursors.Arrow;
             HoverChanged?.Invoke(s?.Node);
             InvalidateVisual();
         }
@@ -320,7 +320,7 @@ public sealed class Sunburst : FrameworkElement
                 title = _hover.Node.Name;
                 big = Fmt.Size(_hover.Node.Size);
                 sub = Fmt.Percent(_node.Size > 0 ? (double)_hover.Node.Size / _node.Size : 0) +
-                      (_hover.Node.IsDir ? " · " + Loc.F("FilesCount", Fmt.Count(_hover.Node.Files)) : "");
+                      (_hover.Node.IsDir ? ", " + Loc.F("FilesCount", Fmt.Count(_hover.Node.Files)) : "");
             }
             else
             {
@@ -331,7 +331,7 @@ public sealed class Sunburst : FrameworkElement
         }
         else
         {
-            title = _node.Parent == null ? _node.Name.TrimEnd('\\') : _node.Name;
+            title = _node.Title;
             big = Fmt.Size(_node.Size);
             sub = _hoverCenter && canUp ? Loc.T("ChartUp") : Loc.F("FilesCount", Fmt.Count(_node.Files));
         }

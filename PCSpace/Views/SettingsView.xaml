@@ -14,7 +14,7 @@
         </Style>
         <Style x:Key="ThemeTile" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Margin" Value="0,0,6,10"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -71,11 +71,11 @@
                     <TextBlock Text="{l:T DesktopWidget}" Style="{StaticResource H2}"/>
                     <TextBlock Text="{l:T WidgetDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,4,0,4"/>
                     <DockPanel Style="{StaticResource Row}">
-                        <CheckBox x:Name="WEnabled" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WEnabled_Click"/>
+                        <CheckBox x:Name="WEnabled" AutomationProperties.Name="{l:T WidgetShow}" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WEnabled_Click"/>
                         <TextBlock Text="{l:T WidgetShow}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
-                        <CheckBox x:Name="WAutostart" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WAutostart_Click"/>
+                        <CheckBox x:Name="WAutostart" AutomationProperties.Name="{l:T WidgetAutostart}" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WAutostart_Click"/>
                         <TextBlock Text="{l:T WidgetAutostart}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
@@ -99,32 +99,32 @@
                         <TextBlock Text="{l:T WidgetLayer}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
-                        <CheckBox x:Name="WCompact" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
+                        <CheckBox x:Name="WCompact" AutomationProperties.Name="{l:T WidgetCompact}" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
                         <TextBlock Text="{l:T WidgetCompact}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
-                        <CheckBox x:Name="WHeader" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
+                        <CheckBox x:Name="WHeader" AutomationProperties.Name="{l:T WidgetHeader}" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
                         <TextBlock Text="{l:T WidgetHeader}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
-                        <CheckBox x:Name="WModel" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
+                        <CheckBox x:Name="WModel" AutomationProperties.Name="{l:T WidgetModel}" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
                         <TextBlock Text="{l:T WidgetModel}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
-                        <CheckBox x:Name="WLocked" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
+                        <CheckBox x:Name="WLocked" AutomationProperties.Name="{l:T WidgetLock}" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="WOption_Click"/>
                         <TextBlock Text="{l:T WidgetLock}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <TextBlock x:Name="OpacityText" Width="44" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center"/>
-                            <Slider x:Name="WOpacity" Width="220" Minimum="0.3" Maximum="1" ValueChanged="Slider_Changed"/>
+                            <Slider x:Name="WOpacity" AutomationProperties.Name="{l:T WidgetOpacity}" Width="220" Minimum="0.3" Maximum="1" ValueChanged="Slider_Changed"/>
                         </StackPanel>
                         <TextBlock Text="{l:T WidgetOpacity}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
                     <DockPanel Style="{StaticResource Row}">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <TextBlock x:Name="WidthText" Width="44" Foreground="{DynamicResource TextDim}" VerticalAlignment="Center"/>
-                            <Slider x:Name="WWidth" Width="220" Minimum="220" Maximum="460" ValueChanged="Slider_Changed"/>
+                            <Slider x:Name="WWidth" AutomationProperties.Name="{l:T WidgetWidth}" Width="220" Minimum="220" Maximum="460" ValueChanged="Slider_Changed"/>
                         </StackPanel>
                         <TextBlock Text="{l:T WidgetWidth}" Style="{StaticResource RowLabel}"/>
                     </DockPanel>
@@ -158,7 +158,7 @@
             <!-- Explorer menu -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <DockPanel>
-                    <CheckBox x:Name="ShellMenu" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="ShellMenu_Click" VerticalAlignment="Top" Margin="16,2,0,0"/>
+                    <CheckBox x:Name="ShellMenu" AutomationProperties.Name="{l:T ShellMenu}" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="ShellMenu_Click" VerticalAlignment="Top" Margin="16,2,0,0"/>
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource Accent}" Margin="0,0,10,0"/>
@@ -221,10 +221,10 @@
                     <DockPanel Style="{StaticResource Row}" Margin="0,10,0,0">
                         <Border DockPanel.Dock="Right" Style="{StaticResource SegBox}" VerticalAlignment="Top" Margin="16,0,0,0">
                             <StackPanel Orientation="Horizontal">
-                                <RadioButton x:Name="A2" GroupName="age" Style="{StaticResource Seg}" Tag="2" Checked="Age_Checked"/>
-                                <RadioButton x:Name="A24" GroupName="age" Style="{StaticResource Seg}" Tag="24" Checked="Age_Checked"/>
-                                <RadioButton x:Name="A72" GroupName="age" Style="{StaticResource Seg}" Tag="72" Checked="Age_Checked"/>
-                                <RadioButton x:Name="A168" GroupName="age" Style="{StaticResource Seg}" Tag="168" Checked="Age_Checked"/>
+                                <RadioButton x:Name="A2" GroupName="cleanage" Style="{StaticResource Seg}" Tag="2" Checked="Age_Checked"/>
+                                <RadioButton x:Name="A24" GroupName="cleanage" Style="{StaticResource Seg}" Tag="24" Checked="Age_Checked"/>
+                                <RadioButton x:Name="A72" GroupName="cleanage" Style="{StaticResource Seg}" Tag="72" Checked="Age_Checked"/>
+                                <RadioButton x:Name="A168" GroupName="cleanage" Style="{StaticResource Seg}" Tag="168" Checked="Age_Checked"/>
                             </StackPanel>
                         </Border>
                         <StackPanel>
@@ -241,7 +241,7 @@
                     <TextBlock Text="{l:T UpdatesTitle}" Style="{StaticResource H2}"/>
                     <TextBlock x:Name="UpdVersion" Style="{StaticResource Dim}" FontSize="12" Margin="0,4,0,4"/>
                     <DockPanel Style="{StaticResource Row}">
-                        <CheckBox x:Name="UpdAuto" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="UpdAuto_Click"/>
+                        <CheckBox x:Name="UpdAuto" AutomationProperties.Name="{l:T UpdateAuto}" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="UpdAuto_Click"/>
                         <StackPanel>
                             <TextBlock Text="{l:T UpdateAuto}" Style="{StaticResource RowLabel}"/>
                             <TextBlock Text="{l:T UpdateAutoDesc}" Style="{StaticResource Dim}" FontSize="12" Margin="0,2,16,0"/>

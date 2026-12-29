@@ -22,6 +22,7 @@ public static class Fmt
     public static string Percent(double fraction)
     {
         double p = fraction * 100;
+        if (p > 0 && p < 0.05) return "<" + 0.1.ToString("0.0", Loc.Culture) + "%";
         return p.ToString(p > 0 && p < 10 ? "0.0" : "0", Loc.Culture) + "%";
     }
 

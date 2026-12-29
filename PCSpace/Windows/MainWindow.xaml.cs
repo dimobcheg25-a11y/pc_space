@@ -146,7 +146,7 @@ public partial class MainWindow : Window
     private void OnScanStarted()
     {
         ErrorText.Text = "";
-        ScanTitle.Text = Loc.T("Scanning");
+        ScanTitle.Text = Loc.F("ScanningPath", S.ScanPath ?? "");
         ScanOverlay.Visibility = Visibility.Visible;
         SpinnerRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
             new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1)) { RepeatBehavior = RepeatBehavior.Forever });
@@ -298,7 +298,8 @@ public partial class MainWindow : Window
             {
                 Style = (Style)FindResource("GhostBtn"),
                 Padding = new Thickness(8, 5, 8, 5),
-                Content = node.Parent == null ? node.Name.TrimEnd('\\') : node.Name,
+                Content = new TextBlock { Text = node.Title }, // plain text: a Button would treat "_" as an access key
+                ToolTip = node.FullPath,
                 FontWeight = i == chain.Count - 1 ? FontWeights.SemiBold : FontWeights.Normal,
                 Foreground = (System.Windows.Media.Brush)FindResource(i == chain.Count - 1 ? "Text" : "TextDim"),
                 Tag = node,
@@ -339,8 +340,6 @@ public partial class MainWindow : Window
         if (NavSearch.IsChecked == true) Search.OnShown();
         if (NavCleanup.IsChecked == true) Cleanup.OnShown();
         if (NavSettings.IsChecked == true) SettingsPanel.OnShown();
-
-        CaptionText.Text = S.IsScanning ? S.ScanPath ?? "" : hasTree ? S.Root!.Name : "";
     }
 
     private static Visibility Vis(bool b) => b ? Visibility.Visible : Visibility.Collapsed;
@@ -351,7 +350,7 @@ public partial class MainWindow : Window
         long denied = 0;
         CountDenied(S.Root, ref denied, 0);
         StatusText.Text = Loc.F("StatusScanned", Fmt.Count(S.Root.Files), Fmt.Count(S.Root.Dirs), Fmt.Size(S.Root.Size), Fmt.Duration(S.LastDuration))
-                          + (denied > 0 ? " · " + Loc.F("StatusDenied", Fmt.Count(denied)) : "");
+                          + (denied > 0 ? " " + Loc.F("StatusDenied", Fmt.Count(denied)) : "");
     }
 
     private static void CountDenied(FsNode n, ref long count, int depth)
@@ -379,7 +378,7 @@ public partial class MainWindow : Window
         RefreshQuick();
         BuildCrumbs();
         UpdateStatus();
-        if (S.IsScanning) ScanTitle.Text = Loc.T("Scanning");
+        if (S.IsScanning) ScanTitle.Text = Loc.F("ScanningPath", S.ScanPath ?? "");
         OnUpdateState();
         Overview.Refresh(); Largest.Relocalize(); Types.Relocalize(); Search.Relocalize(); Cleanup.Relocalize(); SettingsPanel.OnShown();
     }

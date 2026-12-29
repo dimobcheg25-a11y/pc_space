@@ -51,7 +51,8 @@ public partial class CleanupView : UserControl
     {
         if (_busy) return;
         _busy = true;
-        ResultText.Text = Loc.T("Analyzing");
+        _analyzed = false; // the summary line says that sizes are being calculated
+        ResultText.Text = "";
         UpdateSummary();
         var age = MinAge;
         foreach (var c in _cats)
@@ -78,7 +79,7 @@ public partial class CleanupView : UserControl
         if (selected.Count == 0) return;
         var owner = Window.GetWindow(this);
 
-        string details = string.Join("\n", selected.Select(c => $"• {c.Title} — {c.FoundText}"));
+        string details = string.Join("\n", selected.Select(c => $"• {c.Title}: {c.FoundText}"));
         bool hasRecycle = selected.Any(c => c.IsRecycleBin);
         bool hasAdvanced = selected.Any(c => c.Advanced);
         string? warning = hasRecycle ? Loc.T("CleanWarnRecycle") : hasAdvanced ? Loc.T("CleanWarnDev") : null;

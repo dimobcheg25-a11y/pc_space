@@ -30,6 +30,17 @@ public sealed class FsNode
         }
     }
 
+    /// <summary>Short name for headings: the scanned folder itself is stored with its full path.</summary>
+    public string Title
+    {
+        get
+        {
+            if (Parent != null) return Name;
+            string p = Name.TrimEnd('\\'), last = Path.GetFileName(p);
+            return last.Length > 0 ? last : p;
+        }
+    }
+
     public string Extension
     {
         get

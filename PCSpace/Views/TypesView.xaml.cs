@@ -15,7 +15,7 @@ public partial class TypesView : UserControl
         public required Brush Brush { get; init; }
         public double Fraction { get; init; }
         public string ExtText => Stat.Ext.Length == 0 ? Loc.T("NoExtension") : "." + Stat.Ext;
-        public string Details => $"{CategoryInfo.Name(Stat.Category)} · {Loc.F("FilesCount", Fmt.Count(Stat.Count))}";
+        public string Details => $"{CategoryInfo.Name(Stat.Category)}, {Loc.F("FilesCount", Fmt.Count(Stat.Count))}";
         public string SizeText => Fmt.Size(Stat.Size);
     }
 
