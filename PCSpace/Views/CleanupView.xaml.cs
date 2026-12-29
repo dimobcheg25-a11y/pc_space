@@ -55,7 +55,8 @@ public partial class CleanupView : UserControl
         ResultText.Text = "";
         UpdateSummary();
         var age = MinAge;
-        foreach (var c in _cats)
+        // All categories at once: a big Temp folder does not hold up the others
+        await Task.WhenAll(_cats.Select(async c =>
         {
             c.Status = Loc.T("Analyzing");
             var (bytes, files, busy) = await Task.Run(() =>
@@ -66,7 +67,7 @@ public partial class CleanupView : UserControl
             c.FoundBytes = bytes;
             c.FoundFiles = files;
             c.Status = busy ? Loc.T("CleanBrowserOpen") : "";
-        }
+        }));
         _analyzed = true;
         _busy = false;
         ResultText.Text = Loc.F("CleanMinAgeNote", Loc.F("Hours", AppSettings.Current.CleanMinAgeHours));

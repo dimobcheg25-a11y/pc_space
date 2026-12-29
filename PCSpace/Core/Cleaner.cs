@@ -1,5 +1,7 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO.Enumeration;
 using System.Runtime.CompilerServices;
 using System.Security.Principal;
 using PCSpace.Localization;
@@ -204,12 +206,58 @@ public static class Cleaner
         foreach (var t in cat.Targets())
         {
             if (IsRunning(t.GuardProcess)) { busy = true; continue; }
-            foreach (var fi in EnumerateTarget(t, minAge, ct))
-            {
-                try { bytes += fi.Length; files++; } catch { }
-            }
+            var (b, n) = Measure(t, minAge, ct);
+            bytes += b; files += n;
         }
         return (bytes, files, busy);
+    }
+
+    private readonly record struct Item(string? Dir, long Size);
+
+    /// <summary>
+    /// Adds up the files <see cref="EnumerateTarget"/> would return. Sizes and dates come from the folder listing
+    /// itself (no extra request per file) and folders of one level are listed in parallel: Temp can hold a huge
+    /// number of small files.
+    /// </summary>
+    private static (long bytes, long files) Measure(CleanTarget t, TimeSpan minAge, CancellationToken ct)
+    {
+        if (!Directory.Exists(t.Root)) return (0, 0);
+        try { if ((File.GetAttributes(t.Root) & FileAttributes.ReparsePoint) != 0) return (0, 0); } catch { return (0, 0); }
+
+        DateTimeOffset cutoff = DateTimeOffset.UtcNow - minAge;
+        string pattern = FileSystemName.TranslateWin32Expression(t.Pattern);
+        long bytes = 0, files = 0;
+        var po = new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 2, 8), CancellationToken = ct };
+
+        var level = new List<string> { t.Root };
+        while (level.Count > 0)
+        {
+            var next = new ConcurrentBag<string>();
+            Parallel.ForEach(level, po, dir =>
+            {
+                long b = 0, n = 0;
+                try
+                {
+                    var items = new FileSystemEnumerable<Item>(dir,
+                        (ref FileSystemEntry e) => e.IsDirectory ? new Item(e.ToFullPath(), 0) : new Item(null, e.Length), FileEnum)
+                    {
+                        ShouldIncludePredicate = (ref FileSystemEntry e) => e.IsDirectory
+                            ? t.Recursive
+                            : FileSystemName.MatchesWin32Expression(pattern, e.FileName) && (!t.UseMinAge || e.LastWriteTimeUtc <= cutoff),
+                    };
+                    foreach (var i in items)
+                    {
+                        if (i.Dir != null) next.Add(i.Dir);
+                        else { b += i.Size; n++; }
+                    }
+                }
+                catch { /* no access or deleted meanwhile: keep what was listed */ }
+                Interlocked.Add(ref bytes, b);
+                Interlocked.Add(ref files, n);
+            });
+            level = next.ToList();
+        }
+        return (bytes, files);
     }
 
     public static CleanResult Clean(CleanCategory cat, TimeSpan minAge, IntPtr hwnd, CancellationToken ct)
